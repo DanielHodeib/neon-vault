@@ -5,7 +5,7 @@
 export type AviaItem = { kind: 'add' | 'mul'; n: number } | { kind: 'rocket' } | { kind: 'none' };
 
 export const AVIA_SLOTS = 5;
-export const AVIA_MAX = 1000; // multiplier cap
+export const AVIA_MAX = 250; // multiplier cap (the original's top prize)
 export const AVIA_START = 1;
 /** Chance to land on the carrier. With the item weights below the round returns ≈ 97 % (checked by game/avia.test.ts). */
 export const AVIA_LAND = 0.392;
