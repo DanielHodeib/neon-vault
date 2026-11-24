@@ -154,6 +154,10 @@ export async function claimQuest(userId: string, key: string) {
   if (quest.progress < quest.target) throw new UserError('Quest noch nicht erfüllt.');
   // The composite primary key makes a double claim fail even under a race.
   await db.questClaim.create({ data: { userId, questKey: key, periodStart: quest.periodStart } });
-  await applyLedger([{ userId, amount: quest.reward, kind: 'QUEST', note: quest.title }]);
+  // A failed payout must not eat the claim.
+  await applyLedger([{ userId, amount: quest.reward, kind: 'QUEST', note: quest.title }]).catch(async (err) => {
+    await db.questClaim.delete({ where: { userId_questKey_periodStart: { userId, questKey: key, periodStart: quest.periodStart } } }).catch(() => {});
+    throw err;
+  });
   await notify(userId, 'Quest abgeschlossen', `${quest.title}: +${quest.reward} NVC`, { link: '/quests' });
 }
