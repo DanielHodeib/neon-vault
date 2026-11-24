@@ -10,6 +10,7 @@ test('avia: items change the multiplier as advertised', () => {
   assert.equal(aviaApply(3, { kind: 'rocket' }), 1.5);
   assert.equal(aviaApply(1.5, { kind: 'rocket' }), 0.75);
   assert.equal(aviaApply(2.5, { kind: 'none' }), 2.5);
+  assert.equal(aviaApply(0.1, { kind: 'rocket' }), 0.1, 'rockets stop at the floor');
   assert.equal(aviaApply(900, { kind: 'mul', n: 5 }), AVIA_MAX, 'capped');
 });
 

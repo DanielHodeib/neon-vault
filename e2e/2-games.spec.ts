@@ -32,6 +32,12 @@ test('avia masters', async () => {
   await go(page, '/play/avia');
   await button('Turbo').click();
   await button('Starten').click();
+  await expect(button('Unterwegs')).toBeDisabled(); // no second round while one is flying
+  await expect(main().getByText(/Gelandet mit ×|Ins Wasser gestürzt/)).toBeVisible({ timeout: 15_000 });
+  await expect(button('Starten')).toBeEnabled();
+  // next round without a reload: the result clears, the plane flies again, a new result shows
+  await button('Starten').click();
+  await expect(main().getByText('Das Flugzeug ist unterwegs …')).toBeVisible();
   await expect(main().getByText(/Gelandet mit ×|Ins Wasser gestürzt/)).toBeVisible({ timeout: 15_000 });
   await expect(button('Starten')).toBeEnabled();
 });

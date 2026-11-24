@@ -141,6 +141,8 @@ export const EN: Record<string, string> = {
   'Aufsteiger': 'Climber',
   'Aus': 'Off',
   'Autoplay': 'Autoplay',
+  'Höhe': 'Altitude',
+  'Strecke': 'Distance',
   'Stopp · noch {n}': 'Stop · {n} left',
   'Pro Slot': 'Per slot',
   'Aus Favoriten entfernen': 'Remove from favourites',
