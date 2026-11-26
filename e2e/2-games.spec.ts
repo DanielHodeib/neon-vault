@@ -48,6 +48,14 @@ test('plinko', async () => {
   await expect(main().getByText('Letzte Bälle')).toBeVisible();
 });
 
+test('plinko autoplay drops several balls and stops on request', async () => {
+  await go(page, '/play/plinko');
+  await main().getByRole('button', { name: '10', exact: true }).click();
+  await expect(main().getByText(/Sitzung: [3-9]/)).toBeVisible({ timeout: 20_000 });
+  await button(/^Stopp/).click();
+  await expect(button('Ball fallen lassen')).toBeVisible();
+});
+
 test('slots', async () => {
   await go(page, '/play/slots');
   await button(/^Drehen|^Spin/).click();

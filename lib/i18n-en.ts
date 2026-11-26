@@ -932,6 +932,7 @@ export const EN: Record<string, string> = {
   'Stockwerk {f}, Tür {d}': 'Floor {f}, door {d}',
   'Stockwerk {n} von {max}': 'Floor {n} of {max}',
   'Stopp': 'Stop',
+  'Sitzung': 'Session',
   'Straight Flush': 'Straight flush',
   'Straße': 'Straight',
   'Streak-Hunter': 'Streak hunter',

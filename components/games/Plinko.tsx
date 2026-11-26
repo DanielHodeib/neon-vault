@@ -1,5 +1,6 @@
 'use client';
 
+import { Square } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 
 import { coins } from '@/lib/format';
@@ -14,6 +15,8 @@ type Drop = { path: number[]; slot: number; multiplier: number; payout: number }
 type Ball = Drop & { id: number; start: number; bet: number };
 
 const DURATION = 1200;
+const AUTO = [0, 10, 25, 50, 100];
+const AUTO_EVERY_MS = 700; // a new ball while the last ones are still falling
 const GAP = 10; // distance between pegs in SVG units
 const TOP = 8;
 const WIDTH = (PLINKO_ROWS + 3) * GAP;
@@ -47,6 +50,8 @@ export function Plinko() {
   const [results, setResults] = useState<(Drop & { bet: number })[]>([]);
   const [now, setNow] = useState(0);
   const [hit, setHit] = useState<{ id: number; slot: number; net: number } | null>(null);
+  const [auto, setAuto] = useState(0);
+  const [session, setSession] = useState({ balls: 0, net: 0 });
   const nextId = useRef(0);
   const table = PLINKO[risk];
 
@@ -75,6 +80,7 @@ export function Plinko() {
       shiftBalance(res.payout); // … and the payout arrives when the ball lands
       setBalls((b) => b.filter((x) => x.id !== ball.id));
       setResults((r) => [{ ...res, bet }, ...r].slice(0, 12));
+      setSession((s) => ({ balls: s.balls + 1, net: s.net + res.payout - bet }));
       setHit({ id: ball.id, slot: res.slot, net: res.payout - bet });
       release();
       if (res.multiplier >= 2) sound.win(res.multiplier >= 10 ? 2 : 1);
@@ -83,13 +89,37 @@ export function Plinko() {
     }, DURATION);
   };
 
+  // Autoplay drops a ball every AUTO_EVERY_MS and stops by itself when the balance can't cover the stake.
+  const dropRef = useRef(drop);
+  dropRef.current = drop;
+  const live = useRef({ amount, balance });
+  live.current = { amount, balance };
+  useEffect(() => {
+    if (auto <= 0) return;
+    const id = setInterval(() => {
+      if (live.current.amount > live.current.balance) return setAuto(0);
+      setAuto((a) => Math.max(0, a - 1));
+      void dropRef.current();
+    }, AUTO_EVERY_MS);
+    return () => clearInterval(id);
+  }, [auto > 0]); // eslint-disable-line react-hooks/exhaustive-deps
+
   const stage = (
     <div className="panel p-3 sm:p-6">
       <svg viewBox={`0 0 ${WIDTH} ${HEIGHT}`} className="mx-auto block w-full max-w-xl" role="img" aria-label={t('Plinko-Brett')}>
         {PEGS.flat().map(([x, y], i) => <circle key={i} cx={x} cy={y} r={1.1} className="fill-faint" />)}
         {balls.map((b) => {
-          const { x, y } = ballAt(b.path, Math.max(0, now - b.start) / DURATION);
-          return <circle key={b.id} cx={x} cy={y} r={2.2} className="fill-accent" />;
+          const f = Math.max(0, now - b.start) / DURATION;
+          const { x, y } = ballAt(b.path, f);
+          return (
+            <g key={b.id}>
+              {[0.05, 0.1].map((lag, i) => {
+                const q = ballAt(b.path, Math.max(0, f - lag));
+                return <circle key={i} cx={q.x} cy={q.y} r={2.2 - i * 0.6} className="fill-accent" opacity={0.35 - i * 0.15} />;
+              })}
+              <circle cx={x} cy={y} r={2.2} className="fill-accent" />
+            </g>
+          );
         })}
       </svg>
       <div className="mx-auto grid max-w-xl gap-px" style={{ gridTemplateColumns: `repeat(${table.length}, minmax(0, 1fr))`, paddingInline: `${(GAP / WIDTH) * 100}%` }}>
@@ -122,8 +152,29 @@ export function Plinko() {
           ))}
         </div>
       </div>
-      <button className="btn-primary h-12 w-full text-base" disabled={amount < 1 || amount > balance} onClick={drop}>{t('Ball fallen lassen')}</button>
-      <p className="text-xs text-faint">{PLINKO_ROWS} Reihen · bis {Math.max(...table)}×</p>
+      {auto > 0 ? (
+        <button className="btn-secondary h-12 w-full text-base" onClick={() => setAuto(0)}>
+          <Square className="h-4 w-4" /> {t('Stopp')} ({auto})
+        </button>
+      ) : (
+        <button className="btn-primary h-12 w-full text-base" disabled={amount < 1 || amount > balance} onClick={drop}>{t('Ball fallen lassen')}</button>
+      )}
+      <div>
+        <p className="label">Autoplay</p>
+        <div className="grid grid-cols-5 gap-1.5">
+          {AUTO.map((n) => (
+            <button key={n} className={auto === n && n === 0 ? 'chip-active' : 'chip'} disabled={n > 0 && (amount < 1 || amount > balance)} onClick={() => setAuto(n)}>{n || t('Aus')}</button>
+          ))}
+        </div>
+      </div>
+      <p className="text-xs text-faint">
+        {PLINKO_ROWS} Reihen · bis {Math.max(...table)}×
+        {session.balls > 0 && (
+          <>
+            {' · '}{t('Sitzung')}: {session.balls} <span className={session.net >= 0 ? 'text-win' : 'text-loss'}>{signed(session.net)}</span>
+          </>
+        )}
+      </p>
     </div>
   );
 
