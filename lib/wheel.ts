@@ -1,4 +1,4 @@
-// Pure data for Wheel of Fortune and Jackpot, shared by server and browser.
+// Pure data for Wheel of Fortune, shared by server and browser.
 
 // 2×/3×/5×/50× cannot all return 95–100 % on 30 segments (50× on one segment alone pays 167 %),
 // so the multipliers are tuned to the counts: return = multiplier × count / 30.
@@ -22,10 +22,6 @@ export const WHEEL_BET_MS = 15_000;
 export const WHEEL_SPIN_MS = 6_000;
 export const WHEEL_RESULT_MS = 4_000;
 
-export const JACKPOT_FEE = 0.03;
-export const JACKPOT_ROUND_MS = 60_000;
-export const JACKPOT_CLOSE_MS = 2_000; // deposits close this long before the draw
-export const JACKPOT_DRAW_MS = 5_000;
 
 // Show bonus: the golden 30× segment opens a second wheel for the 30× bets. Its weighted average
 // is exactly 30×, so the bonus adds excitement, not house edge or player edge.

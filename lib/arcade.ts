@@ -58,12 +58,6 @@ export const VIDEO_POKER_PAYS = [
 ] as const;
 export type VideoPokerHand = (typeof VIDEO_POKER_PAYS)[number]['key'];
 
-// ── Limbo: pick a target multiplier; the result must reach it ────────────────────────────────────
-export const LIMBO_MIN = 1.01;
-export const LIMBO_MAX = 1_000;
-/** Win chance for a target (1 % house edge). */
-export const limboChance = (target: number) => 0.99 / target;
-
 // ── Baccarat: bet on Spieler, Bank or Unentschieden ──────────────────────────────────────────────
 export type BaccaratSide = 'player' | 'banker' | 'tie';
 /** Return per bet (× stake, stake included). On a tie, player/banker bets come back. */

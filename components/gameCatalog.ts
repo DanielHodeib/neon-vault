@@ -1,4 +1,4 @@
-import { ArrowUpDown, Bomb, Building2, CircleDot, Cherry, Club, Coins, Crown, Dices, FerrisWheel, Flag, Gauge, Grid3x3, PiggyBank, Plane, Rocket, Spade, Sparkles, SquareStack, Triangle, type LucideIcon } from 'lucide-react';
+import { ArrowUpDown, Bomb, Building2, Cherry, Club, Coins, Crown, Dices, FerrisWheel, Grid3x3, Plane, Rocket, Spade, Sparkles, SquareStack, Triangle, type LucideIcon } from 'lucide-react';
 
 // Every game once: sidebar, games panel, lobby and phone sheet all read this list.
 export type GameCategory = 'live' | 'tables' | 'solo';
@@ -12,10 +12,7 @@ export const CATEGORIES: { key: GameCategory; label: string; hint: string }[] = 
 
 export const GAME_LIST: GameEntry[] = [
   { slug: 'crash', name: 'Crash', text: 'Rechtzeitig aussteigen', icon: Rocket, tint: '#3ddc97', category: 'live' },
-  { slug: 'roulette', name: 'Roulette', text: 'Europäisch, live', icon: CircleDot, tint: '#ff8a4c', category: 'live' },
-  { slug: 'race', name: 'Pferderennen', text: 'Alle wetten, live', icon: Flag, tint: '#fb7185', category: 'live' },
   { slug: 'wheel', name: 'Glücksrad', text: 'Alle drehen gemeinsam', icon: FerrisWheel, tint: '#34d399', category: 'live' },
-  { slug: 'jackpot', name: 'Jackpot', text: 'Ein Topf, ein Gewinner', icon: PiggyBank, tint: '#fbbf24', category: 'live' },
   { slug: 'coinflip', name: 'Coinflip', text: 'Solo oder im Duell', icon: Coins, tint: '#4cc2ff', category: 'live' },
   { slug: 'blackjack', name: 'Blackjack', text: 'Solo oder am Tisch', icon: Spade, tint: '#7aa2ff', category: 'tables' },
   { slug: 'poker', name: 'Poker', text: "Texas Hold'em", icon: Club, tint: '#c084fc', category: 'tables' },
@@ -29,11 +26,10 @@ export const GAME_LIST: GameEntry[] = [
   { slug: 'scratch', name: 'Rubbellos', text: 'Freirubbeln, 3 gleiche gewinnen', icon: Sparkles, tint: '#facc15', category: 'solo' },
   { slug: 'tower', name: 'Tower', text: 'Stockwerk für Stockwerk nach oben', icon: Building2, tint: '#818cf8', category: 'solo' },
   { slug: 'keno', name: 'Keno', text: '10 Zahlen tippen, 10 werden gezogen', icon: Grid3x3, tint: '#2dd4bf', category: 'solo' },
-  { slug: 'limbo', name: 'Limbo', text: 'Ziel wählen, hoch hinaus', icon: Gauge, tint: '#38bdf8', category: 'solo', isNew: true },
   { slug: 'vpoker', name: 'Video Poker', text: 'Jacks or Better', icon: SquareStack, tint: '#f97316', category: 'solo' },
 ];
 
 export const GAME_BY_SLUG = new Map(GAME_LIST.map((g) => [g.slug, g]));
 
 /** Games for the sidebar shortcut list when the player has no favourites or history yet. */
-export const DEFAULT_SHORTCUTS = ['crash', 'avia', 'slots', 'blackjack', 'roulette'];
+export const DEFAULT_SHORTCUTS = ['crash', 'avia', 'slots', 'blackjack', 'plinko'];

@@ -16,13 +16,10 @@ import { registerAvia } from './avia';
 import { refundCrash, registerCrash, startCrash } from './crash';
 import { refundPoker, registerPoker } from './poker';
 import { id } from './rng';
-import { refundRoulette, registerRoulette, startRoulette } from './roulette';
 import { registerSlots } from './slotsHandler';
 import { registerDice } from './dice';
 import { registerDm } from './dm';
 import { refundHilo, registerHilo } from './hilo';
-import { refundRace, registerRace, startRace } from './race';
-import { refundJackpot, registerJackpot } from './jackpot';
 import { refundMines, registerMines } from './mines';
 import { registerPlinko } from './plinko';
 import { refundArcade, registerArcade } from './arcade';
@@ -37,10 +34,8 @@ const onlineList = () => [...hub.online.values()].map(({ id, username, activity 
 export function setupRealtime(io: Server) {
   hub.io = io;
   startCrash(io);
-  startRoulette(io);
   startWheel(io);
-  startRace(io);
-  const handlers = [registerCrash, registerAvia, registerRoulette, registerCoinflip, registerSlots, registerMines, registerDice, registerPlinko, registerHilo, registerWheel, registerJackpot, registerRace, registerDm, registerArcade, registerDuel, registerWatch, registerClanChat, registerBlackjack(io), registerPoker(io)];
+  const handlers = [registerCrash, registerAvia, registerCoinflip, registerSlots, registerMines, registerDice, registerPlinko, registerHilo, registerWheel, registerDm, registerArcade, registerDuel, registerWatch, registerClanChat, registerBlackjack(io), registerPoker(io)];
 
   // The session cookie is the only source of identity; nothing from the client is trusted.
   io.use(async (socket, next) => {
@@ -126,7 +121,7 @@ export function setupRealtime(io: Server) {
 export async function closeAndRefund() {
   await new Promise<void>((resolve) => (hub.io ? hub.io.close(() => resolve()) : resolve()));
   await settleInflight();
-  for (const refund of [refundCrash, refundRoulette, refundCoinflip, refundMines, refundHilo, refundWheel, refundJackpot, refundRace, refundBlackjack, refundPoker, refundArcade, refundDuels]) await refund();
+  for (const refund of [refundCrash, refundCoinflip, refundMines, refundHilo, refundWheel, refundBlackjack, refundPoker, refundArcade, refundDuels]) await refund();
 }
 
 /** Chat command `/tip Name 100`: gives NVC to another player and announces it. */

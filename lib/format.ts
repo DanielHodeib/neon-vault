@@ -17,7 +17,6 @@ export const GAME_NAMES: Record<string, string> = {
   avia: 'Avia Masters',
   slots: 'Slots',
   blackjack: 'Blackjack',
-  roulette: 'Roulette',
   poker: 'Poker',
   coinflip: 'Coinflip',
   mines: 'Mines',
@@ -25,13 +24,10 @@ export const GAME_NAMES: Record<string, string> = {
   plinko: 'Plinko',
   hilo: 'Hi-Lo',
   wheel: 'Glücksrad',
-  jackpot: 'Jackpot',
-  race: 'Pferderennen',
   scratch: 'Rubbellos',
   tower: 'Tower',
   keno: 'Keno',
   vpoker: 'Video Poker',
-  limbo: 'Limbo',
   baccarat: 'Baccarat',
 };
 

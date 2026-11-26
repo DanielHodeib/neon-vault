@@ -4,7 +4,6 @@ import { test } from 'node:test';
 import { bestHand, bjTotal, describeHand, handName } from './cards';
 import { crashPointFrom } from './crash';
 import { splitPots } from './poker';
-import { rouletteMultiplier } from './roulette';
 import { MACHINES, spin } from './slots';
 
 test('blackjack totals handle soft aces', () => {
@@ -81,15 +80,6 @@ test('crash point has a 1 % house edge', () => {
   let survived = 0;
   for (let i = 0; i < 200_000; i++) if (crashPointFrom(Math.random()) >= 2) survived++;
   assert.ok(Math.abs(survived / 200_000 - 0.495) < 0.01);
-});
-
-test('roulette payouts', () => {
-  assert.equal(rouletteMultiplier({ type: 'number', value: 17 }, 17), 36);
-  assert.equal(rouletteMultiplier({ type: 'red' }, 1), 2);
-  assert.equal(rouletteMultiplier({ type: 'red' }, 0), 0);
-  assert.equal(rouletteMultiplier({ type: 'dozen', value: 3 }, 36), 3);
-  assert.equal(rouletteMultiplier({ type: 'column', value: 1 }, 34), 3);
-  assert.equal(rouletteMultiplier({ type: 'even' }, 0), 0);
 });
 
 test('poker side pots', () => {

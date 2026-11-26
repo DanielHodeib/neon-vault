@@ -14,8 +14,6 @@ import {
   TOWER_FLOORS,
   towerMultiplier,
   VIDEO_POKER_PAYS,
-  LIMBO_MAX,
-  LIMBO_MIN,
   type BaccaratSide,
   type TowerRisk,
   type VideoPokerHand,
@@ -62,11 +60,6 @@ export function evaluateVideoPoker(cards: string[]): VideoPokerHand | null {
   return null;
 }
 const VP_MULT = Object.fromEntries(VIDEO_POKER_PAYS.map((p) => [p.key, p.multiplier])) as Record<VideoPokerHand, number>;
-
-// ── Limbo ───────────────────────────────────────────────────────────────────────────────────────
-
-/** Result multiplier: P(result ≥ t) = 0.99 / t, floored to cents. */
-export const limboResult = (u = rand()) => Math.min(LIMBO_MAX * 10, Math.floor((0.99 / (1 - u)) * 100) / 100);
 
 // ── Baccarat (punto banco, third-card rules) ─────────────────────────────────────────────────────
 
@@ -134,20 +127,6 @@ export const registerArcade: Register = (_io, socket) => {
         const drawn = shuffle(Array.from({ length: KENO_NUMBERS }, (_, i) => i + 1)).slice(0, KENO_DRAWN);
         const { hits, multiplier } = kenoResult(picks, drawn);
         return { drawn, hits, multiplier, payout: Math.floor(amount * multiplier) };
-      });
-    },
-    { play: true },
-  );
-
-  handle(
-    socket,
-    'limbo:play',
-    z.object({ amount, target: z.number().min(LIMBO_MIN).max(LIMBO_MAX) }),
-    async ({ amount, target }) => {
-      const t = Math.floor(target * 100) / 100;
-      return instantRound(user.id, 'limbo', amount, () => {
-        const result = limboResult();
-        return { result, target: t, payout: result >= t ? Math.floor(amount * t) : 0 };
       });
     },
     { play: true },

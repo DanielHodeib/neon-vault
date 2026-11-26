@@ -40,7 +40,8 @@ export function Shell({ user, notifications, maintenance, children }: { user: Us
     if (playing && GAME_BY_SLUG.has(playing)) visit(playing);
   }, [playing, visit]);
   // Sidebar shortcuts: favourites first, then recently played, filled up with popular games.
-  const shortcutSlugs = [...new Set([...shortcuts.favs, ...shortcuts.recent, ...DEFAULT_SHORTCUTS])].slice(0, 5);
+  // Old favorites/recents (browser storage) may name a game that was removed.
+  const shortcutSlugs = [...new Set([...shortcuts.favs, ...shortcuts.recent, ...DEFAULT_SHORTCUTS])].filter((s) => GAME_BY_SLUG.has(s)).slice(0, 5);
   // Laptop sidebar: full width or folded to an icon rail; groups can be closed one by one.
   const [folded, setFolded] = usePref('nv-sidebar-folded', '0');
   const [closedRaw, setClosed] = usePref('nv-nav-closed', '');

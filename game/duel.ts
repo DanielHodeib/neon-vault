@@ -5,7 +5,6 @@ import { db, notify, UserError } from '@/lib/hub';
 import { MACHINES } from '@/lib/slots';
 import { PLINKO, PLINKO_ROWS, type PlinkoRisk } from '@/lib/solo';
 import { cancelBet, payout, placeBet } from '@/lib/wallet';
-import { limboResult } from './arcade';
 import { id as newId, randInt } from './rng';
 import { spin } from './slots';
 import { amount, empty, handle, type Register } from './socket';
@@ -27,12 +26,8 @@ export function playRound(game: DuelGame, setting: string): DuelRound {
     const m = PLINKO[(setting in PLINKO ? setting : 'medium') as PlinkoRisk][slot];
     return { score: m, detail: `${m}×` };
   }
-  if (game === 'dice') {
-    const roll = randInt(10_001) / 100;
-    return { score: roll, detail: roll.toFixed(2) };
-  }
-  const r = Math.min(100, limboResult());
-  return { score: r, detail: `${r.toFixed(2)}×` };
+  const roll = randInt(10_001) / 100;
+  return { score: roll, detail: roll.toFixed(2) };
 }
 
 const lobby = () => [...open.values()].sort((a, b) => b.createdAt - a.createdAt);
@@ -50,7 +45,7 @@ export const registerDuel: Register = (io, socket) => {
     socket,
     'duel:create',
     z.object({
-      game: z.enum(['slots', 'plinko', 'dice', 'limbo']),
+      game: z.enum(['slots', 'plinko', 'dice']),
       setting: z.string().max(20),
       rounds: z.number().int().refine((n) => (DUEL_ROUNDS as readonly number[]).includes(n)),
       stake: amount,

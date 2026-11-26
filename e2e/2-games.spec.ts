@@ -55,12 +55,6 @@ test('slots', async () => {
   await expect(button(/^Drehen|^Spin/)).toBeEnabled({ timeout: 75_000 });
 });
 
-test('limbo', async () => {
-  await go(page, '/play/limbo');
-  await button('Los').click();
-  await expect(main().getByText(/Ziel 2× (erreicht|verpasst)/)).toBeVisible();
-});
-
 test('keno', async () => {
   await go(page, '/play/keno');
   await button('Zufällig').click();

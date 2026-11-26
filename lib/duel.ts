@@ -1,12 +1,11 @@
 // Duels: two players, same game, same number of rounds; the higher total score takes the pot.
 // Pure data, shared by game/duel.ts and the arena page.
 
-export type DuelGame = 'slots' | 'plinko' | 'dice' | 'limbo';
+export type DuelGame = 'slots' | 'plinko' | 'dice';
 export const DUEL_GAMES: Record<DuelGame, { name: string; score: string; icon: string }> = {
   slots: { name: 'Slots', score: 'Summe der Multiplikatoren', icon: '🎰' },
   plinko: { name: 'Plinko', score: 'Summe der Multiplikatoren', icon: '🔻' },
   dice: { name: 'Würfelduell', score: 'Summe der Würfe (0–100)', icon: '🎲' },
-  limbo: { name: 'Limbo', score: 'Summe der Ergebnisse (max. 100× pro Runde)', icon: '🚀' },
 };
 export const DUEL_ROUNDS = [3, 5, 10] as const;
 export const DUEL_FEE = 0.05; // the winner gets the pot minus 5 %, like coinflip duels

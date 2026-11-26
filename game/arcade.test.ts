@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { KENO_DRAWN, KENO_NUMBERS, KENO_PAYS, limboChance, SCRATCH_FIELDS, SCRATCH_PRIZES, TOWER_DOORS, TOWER_FLOORS, towerMultiplier, VIDEO_POKER_PAYS } from '../lib/arcade';
+import { KENO_DRAWN, KENO_NUMBERS, KENO_PAYS, SCRATCH_FIELDS, SCRATCH_PRIZES, TOWER_DOORS, TOWER_FLOORS, towerMultiplier, VIDEO_POKER_PAYS } from '../lib/arcade';
 import { newDeck } from './cards';
-import { baccaratDeal, baccaratReturn, evaluateVideoPoker, kenoResult, limboResult, scratchCard } from './arcade';
+import { baccaratDeal, baccaratReturn, evaluateVideoPoker, kenoResult, scratchCard } from './arcade';
 
 const choose = (n: number, k: number) => {
   let c = 1;
@@ -58,16 +58,6 @@ test('video poker: Jacks or Better hands', () => {
   assert.equal(evaluateVideoPoker(['TS', 'TH', '4D', '8C', '2S']), null);
   assert.equal(evaluateVideoPoker(['AS', '3H', '6D', '9C', 'QS']), null);
   assert.equal(VIDEO_POKER_PAYS[0].key, 'royal');
-});
-
-test('limbo: hit rate matches 0.99 / target', () => {
-  const n = 200_000;
-  for (const target of [2, 10]) {
-    let hits = 0;
-    for (let i = 0; i < n; i++) if (limboResult() >= target) hits++;
-    assert.ok(Math.abs(hits / n - limboChance(target)) < 0.006, `target ${target}: ${hits / n}`);
-  }
-  assert.equal(limboResult(0), 0.99); // the lowest possible result always loses
 });
 
 test('baccarat: natural/third-card rules give the known odds and returns', () => {

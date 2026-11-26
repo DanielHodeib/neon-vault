@@ -12,7 +12,7 @@ import type { FxAssetPayload, FxName, Mood } from '@/lib/fx';
 import { MoodLayer } from './Mood';
 import { tPage, type Vars } from '@/lib/i18n';
 import type { BigWin, ChatMessage, Countdown, GlobalEvent } from '@/lib/hub';
-import { celebrate, runAsset, runFx } from './fx';
+import { runAsset, runFx } from './fx';
 
 type Online = { id: string; username: string; activity: string };
 type Ctx = {
@@ -129,7 +129,6 @@ export function SocketProvider({ me, initialBalance, children }: { me: Ctx['me']
       cheer: (c: { from: string; emoji: string }) => toast(`${c.emoji} ${c.from}`, { duration: 2500, style: { fontSize: '1.1rem' } }),
       bigwin: (w: BigWin) => {
         setWins((list) => [w, ...list].slice(0, 20));
-        if (w.game === 'jackpot') celebrate(w, tPage);
       },
       dm: (m: { from: string; text: string }) => {
         if (m.from === me.username || window.location.pathname.startsWith('/messages')) return;
