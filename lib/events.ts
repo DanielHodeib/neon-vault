@@ -10,8 +10,6 @@ import { applyLedger, netProfitSince, payout, startOfDay } from './wallet';
 
 export { EVENT_INFO as EVENT_TYPES } from './eventTypes';
 
-export const eventActive = (type: EventType) => hub.event?.type === type;
-
 /** A setting of the running event, or undefined when that event isn't running. */
 export const eventParam = (type: EventType, key: string): number | undefined => (hub.event?.type === type ? hub.event.params[key] : undefined);
 

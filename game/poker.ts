@@ -124,7 +124,7 @@ export function registerPoker(io: Server): Register {
     t.log = [...t.log, s ? `${s.name}: ${text}` : text].slice(-LOG_SIZE);
   };
 
-  const commit = (t: Table, s: Seat, chips: number) => {
+  const commit = (s: Seat, chips: number) => {
     const put = Math.min(chips, s.stack);
     s.stack -= put;
     s.bet += put;
@@ -155,9 +155,9 @@ export function registerPoker(io: Server): Register {
     const sb = players.length === 2 ? t.button : nextSeat(t, t.button, inHand);
     const bb = nextSeat(t, sb, inHand);
     say(t, null, '— Neue Hand —');
-    commit(t, t.seats[sb], SMALL_BLIND);
+    commit(t.seats[sb], SMALL_BLIND);
     say(t, t.seats[sb], `Small Blind ${SMALL_BLIND}`);
-    commit(t, t.seats[bb], BIG_BLIND);
+    commit(t.seats[bb], BIG_BLIND);
     say(t, t.seats[bb], `Big Blind ${BIG_BLIND}`);
     Object.assign(t, { phase: 'preflop', currentBet: BIG_BLIND, minRaise: BIG_BLIND, toAct: bb });
     const first = nextSeat(t, bb, canAct);
@@ -187,14 +187,14 @@ export function registerPoker(io: Server): Register {
       if (toCall > 0) throw new UserError('Check nicht möglich – du musst callen.');
       say(t, s, 'Check');
     } else if (action.type === 'call') {
-      commit(t, s, toCall);
+      commit(s, toCall);
       say(t, s, s.allIn ? `All-in (${s.bet})` : toCall > 0 ? `Call ${toCall}` : 'Check');
     } else {
       const to = 'to' in action ? action.to : s.bet + s.stack;
       const isFullRaise = to - t.currentBet >= t.minRaise;
       if (to <= t.currentBet && action.type === 'raise') throw new UserError('Raise muss höher als der aktuelle Einsatz sein.');
       if (action.type === 'raise' && (!isFullRaise || to > s.bet + s.stack)) throw new UserError('err.raiseMin', { to: t.currentBet + t.minRaise });
-      commit(t, s, to - s.bet);
+      commit(s, to - s.bet);
       say(t, s, s.allIn ? `All-in (${s.bet})` : `Raise auf ${s.bet}`);
       if (s.bet > t.currentBet) {
         if (isFullRaise) {

@@ -6,7 +6,6 @@ import { isMessageId, MESSAGES } from './messages';
 export type Lang = 'de' | 'en';
 export const LANGS: Lang[] = ['de', 'en'];
 export const LANG_COOKIE = 'nv_lang';
-export const LANG_NAMES: Record<Lang, string> = { de: 'Deutsch', en: 'English' };
 
 export const isLang = (v: unknown): v is Lang => v === 'de' || v === 'en';
 
