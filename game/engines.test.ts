@@ -3,7 +3,7 @@ import { test } from 'node:test';
 
 import { bestHand, bjTotal, describeHand, handName } from './cards';
 import { crashPointFrom } from './crash';
-import { splitPots } from './poker';
+import { splitPots } from './pokerTable';
 import { MACHINES, spin } from './slots';
 
 test('blackjack totals handle soft aces', () => {

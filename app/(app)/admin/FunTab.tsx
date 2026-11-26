@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { trollAction, uploadFxAsset } from '@/app/actions/admin';
+import { trollAction, uploadFxAsset } from '@/app/actions/adminFun';
 import { FormButton } from '@/components/FormButton';
 import { MoodForm } from './MoodForm';
 import { DiscoSoundSelect, FxComposer } from './FxComposer';

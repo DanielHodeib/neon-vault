@@ -2,7 +2,7 @@
 
 import { useState, useTransition } from 'react';
 
-import { deleteFxAsset, playFx, setDiscoSound } from '@/app/actions/admin';
+import { deleteFxAsset, playFx, setDiscoSound } from '@/app/actions/adminFun';
 import { FormButton } from '@/components/FormButton';
 import { runAsset } from '@/components/fx';
 import { sound } from '@/components/games/sound';

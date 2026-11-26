@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 
-import { eventAction, stopEventAction, toggleAutoEvents } from '@/app/actions/admin';
+import { eventAction, stopEventAction, toggleAutoEvents } from '@/app/actions/adminServer';
 import { FormButton } from '@/components/FormButton';
 import { ActionForm, SubmitButton } from '@/components/ui';
 import { describeEvent, EVENT_INFO, EVENT_KEYS, type EventType } from '@/lib/eventTypes';

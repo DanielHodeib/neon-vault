@@ -1,6 +1,6 @@
 import type { User } from '@prisma/client';
 import { Clock, Gauge, TrendingUp, UserPlus } from 'lucide-react';
-import { backupAction, cancelCountdownAction, restartAction, setMaintenanceAction } from '@/app/actions/admin';
+import { backupAction, cancelCountdownAction, restartAction, setMaintenanceAction } from '@/app/actions/adminServer';
 import { FormButton } from '@/components/FormButton';
 import { ActionForm, Empty, Section, SubmitButton } from '@/components/ui';
 import { timeAgo } from '@/lib/format';

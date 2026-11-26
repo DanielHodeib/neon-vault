@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 
-import { moodAction, stopMoodAction } from '@/app/actions/admin';
+import { moodAction, stopMoodAction } from '@/app/actions/adminFun';
 import { FormButton } from '@/components/FormButton';
 import { ActionForm, SubmitButton } from '@/components/ui';
 import { MOOD_LEVELS, MOODS, type Mood, type MoodName } from '@/lib/fx';

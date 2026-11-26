@@ -1,5 +1,5 @@
 import type { User } from '@prisma/client';
-import { announceAction, clearChatAction } from '@/app/actions/admin';
+import { announceAction, clearChatAction } from '@/app/actions/adminServer';
 import { FormButton } from '@/components/FormButton';
 import { cancelMarket } from '@/app/actions/markets';
 import { EventForm } from './EventForm';
