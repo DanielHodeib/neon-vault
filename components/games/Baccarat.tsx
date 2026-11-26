@@ -65,9 +65,9 @@ export function Baccarat() {
   };
 
   const box = (who: 'player' | 'banker', cards: string[]) => (
-    <div className={`flex-1 rounded-xl border p-3 text-center transition ${done && hand?.winner === who ? 'border-gold bg-gold/10' : 'border-white/10'}`}>
+    <div className={`min-w-0 flex-1 rounded-xl border p-2 sm:p-3 text-center transition ${done && hand?.winner === who ? 'border-gold bg-gold/10' : 'border-white/10'}`}>
       <p className="text-xs font-semibold tracking-wider text-white/60 uppercase">{t(BACCARAT_LABEL[who])}</p>
-      <div className="vp-cards mt-2 flex min-h-[5rem] justify-center gap-1.5">
+      <div className="bacc-cards mt-2 flex min-h-[5rem] justify-center gap-1 sm:gap-1.5">
         {cards.map((c, i) => (
           <span key={i} className="pop-in">
             <PlayingCard card={c} />

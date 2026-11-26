@@ -288,6 +288,7 @@ button, a, [role='button'], input, select, label { touch-action: manipulation; }
 html { -webkit-tap-highlight-color: transparent; }
 
 /* Video Poker: bigger cards than at the tables */
+.bacc-cards .playing-card { width: clamp(2.5rem, 11vw, 5.6rem); height: clamp(3.6rem, 15.5vw, 7.8rem); font-size: clamp(0.95rem, 3.4vw, 1.75rem); }
 .vp-cards .playing-card { width: clamp(3.3rem, 15vw, 5.6rem); height: clamp(4.7rem, 21vw, 7.8rem); font-size: clamp(1.05rem, 4vw, 1.75rem); }
 
 /* Card back (after .playing-card, so its white face doesn't win) */

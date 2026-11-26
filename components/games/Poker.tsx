@@ -30,9 +30,10 @@ const PHASE: Record<string, string> = { waiting: 'Warte auf Spieler', preflop: '
 
 export function Poker() {
   const t = useT();
-  const { call } = useLive();
+  const { call, balance } = useLive();
   const [state, setState] = useState<State | null>(null);
-  const [buyIn, setBuyIn] = useState(10_000);
+  // Default buy-in never exceeds what the player has, or a first click on "Tisch erstellen" fails.
+  const [buyIn, setBuyIn] = useState(() => Math.min(10_000, Math.max(1_000, Math.floor(Number(balance)))));
   const [raise, setRaise] = useState<number | null>(null);
   const [now, setNow] = useState(() => Date.now());
 
