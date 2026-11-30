@@ -9,7 +9,7 @@ set -euo pipefail
 TARGET="${1:?Ziel angeben: rclone:<remote:pfad> oder rsync:<user@host:pfad>}"
 DIR="${BACKUP_DIR:?BACKUP_DIR fehlt}"
 case "$TARGET" in
-  rclone:*) rclone copy --max-age 3d "$DIR" "${TARGET#rclone:}" ;;
-  rsync:*) rsync -a -e 'ssh -o BatchMode=yes' --include='*.db' --exclude='*' "$DIR/" "${TARGET#rsync:}" ;;
+  rclone:*) rclone copy --max-age 3d --include 'neon-vault-*.db.gz' "$DIR" "${TARGET#rclone:}" ;;
+  rsync:*) rsync -a -e 'ssh -o BatchMode=yes' --include='neon-vault-*.db.gz' --exclude='*' "$DIR/" "${TARGET#rsync:}" ;;
   *) echo "Unbekanntes Ziel: $TARGET" >&2; exit 1 ;;
 esac

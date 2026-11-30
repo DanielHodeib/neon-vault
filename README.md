@@ -64,7 +64,7 @@ Die Datenbank ist die Datei `prisma/dev.db`.
 
 ## Backups
 
-Der Server legt beim Start und danach einmal täglich eine Kopie der Datenbank in `backups/` ab (die letzten 14 Tage bleiben). Von Hand geht es mit `npm run backup`. Anderer Ordner, z. B. auf einem USB-Stick: `BACKUP_DIR=/Volumes/Stick/neon-backups` in die `.env`.
+Der Server legt beim Start und danach einmal täglich eine gepackte Kopie der Datenbank (`neon-vault-<Datum>.db.gz`) in `backups/` ab (die letzten 14 Tage bleiben). Zurückspielen bei gestopptem Server: `gunzip -c neon-vault-<Datum>.db.gz > dev.db`. Von Hand geht es mit `npm run backup`. Anderer Ordner, z. B. auf einem USB-Stick: `BACKUP_DIR=/Volumes/Stick/neon-backups` in die `.env`.
 
 Wiederherstellen: Server stoppen, gewünschte Datei als `prisma/dev.db` kopieren, Server starten.
 
