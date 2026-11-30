@@ -20,6 +20,10 @@ export const onAfterEvent = (fn: NonNullable<typeof afterEvent>) => void (afterE
 // Per player, not per socket: ten open tabs share one budget.
 const eventLimiter = createLimiter(MAX_EVENTS_PER_SECOND, 1000);
 const rateLimited = (socket: GameSocket) => !eventLimiter.hit(socket.data.user.id);
+// Rounds that move money get a tighter budget on top: a person plays a few rounds a second at most (turbo, autoplay),
+// while one script made 555k plinko bets at the general limit. Page-load events must keep the general one.
+const MAX_ROUNDS_PER_SECOND = 6;
+const roundLimiter = createLimiter(MAX_ROUNDS_PER_SECOND, 1000);
 
 /**
  * Validated, rate-limited socket handler. Thrown UserErrors go back to the
@@ -36,7 +40,7 @@ export function handle<S extends z.ZodTypeAny>(
   socket.on(event, async (raw: unknown, ack?: Ack) => {
     const reply = typeof ack === 'function' ? ack : () => {};
     try {
-      if (rateLimited(socket)) throw new UserError('Zu viele Aktionen – kurz warten.');
+      if (rateLimited(socket) || (play && !roundLimiter.hit(socket.data.user.id))) throw new UserError('Zu viele Aktionen – kurz warten.');
       if (play && hub.maintenance.on && !atLeast(socket.data.user.role, 'SUPPORT')) throw new UserError('Wartungsmodus aktiv.');
       const parsed = schema.safeParse(raw ?? {});
       if (!parsed.success) throw new UserError('Ungültige Eingabe.');
