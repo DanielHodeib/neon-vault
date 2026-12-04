@@ -9,7 +9,10 @@ set -euo pipefail
 TARGET="${1:?Ziel angeben: rclone:<remote:pfad> oder rsync:<user@host:pfad>}"
 DIR="${BACKUP_DIR:?BACKUP_DIR fehlt}"
 case "$TARGET" in
-  rclone:*) rclone copy --max-age 3d --include 'neon-vault-*.db.gz' "$DIR" "${TARGET#rclone:}" ;;
+  rclone:*)
+    rclone copy --max-age 3d --include 'neon-vault-*.db.gz' "$DIR" "${TARGET#rclone:}"
+    # Keep 30 days off-site; older copies go (also from the Drive trash).
+    rclone delete --min-age 30d --include 'neon-vault-*' --drive-use-trash=false "${TARGET#rclone:}" || echo "Retention-Cleanup fehlgeschlagen" >&2 ;;
   rsync:*) rsync -a -e 'ssh -o BatchMode=yes' --include='neon-vault-*.db.gz' --exclude='*' "$DIR/" "${TARGET#rsync:}" ;;
   *) echo "Unbekanntes Ziel: $TARGET" >&2; exit 1 ;;
 esac

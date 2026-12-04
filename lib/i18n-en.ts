@@ -151,6 +151,7 @@ export const EN: Record<string, string> = {
   'Auszahlungsquote': 'Payout rate',
   'Automat': 'Machine',
   'Automatisch aussteigen bei': 'Auto cash-out at',
+  'Auto-Einsatz': 'Auto bet',
   'Avatar': 'Avatar',
   'Avatar gespeichert.': 'Avatar saved.',
   'Ball fallen lassen': 'Drop ball',

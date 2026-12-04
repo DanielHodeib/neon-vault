@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { coins } from '@/lib/format';
 import { multiplierAt } from '@/lib/games';
@@ -26,6 +26,8 @@ export function Crash() {
   const [amount, setAmount] = useState(100);
   const [auto, setAuto] = useState('');
   const [now, setNow] = useState(() => Date.now());
+  const [autoBet, setAutoBet] = useState(false);
+  const tried = useRef(0);
 
   const onState = useCallback((s: State) => {
     setState(s);
@@ -44,6 +46,15 @@ export function Crash() {
       if (phase === 'crashed') (bet && !cashed ? sound.bomb : sound.stop)();
     }
   });
+
+  // Auto bet: place the same stake every round until it fails (balance) or is switched off.
+  const roundId = state?.id;
+  const open = state?.phase === 'waiting' && !mine;
+  useEffect(() => {
+    if (!autoBet || !open || !roundId || tried.current === roundId) return;
+    tried.current = roundId;
+    void call('crash:bet', { amount, auto: auto ? Number(auto.replace(',', '.')) : null }).then((r) => !r && setAutoBet(false));
+  }, [autoBet, open, roundId, call, amount, auto]);
 
   useEffect(() => {
     const t = setInterval(() => setNow(Date.now()), 200);
@@ -131,6 +142,9 @@ export function Crash() {
           {state.phase === 'waiting' ? t('Einsatz platzieren') : t('Nächste Runde abwarten')}
         </button>
       )}
+      <button className={`btn h-9 w-full border text-xs ${autoBet ? 'border-accent bg-accent/10' : 'border-line text-muted'}`} onClick={() => setAutoBet((v) => !v)}>
+        {t('Auto-Einsatz')}: {autoBet ? t('An') : t('Aus')}
+      </button>
       {myBet?.cashedAt && <p className="text-center text-sm text-win">{t('Ausgestiegen bei {x}×', { x: myBet.cashedAt.toFixed(2) })}</p>}
     </div>
   );

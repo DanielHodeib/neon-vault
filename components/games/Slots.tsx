@@ -153,6 +153,7 @@ export function Slots() {
     const freeNow = free?.machine === key && free.spins > 0;
     if (!(auto > 0 || (freeNow && autoFree && result))) return;
     const t = setTimeout(() => {
+      if (big && !freeNow) return setAuto(0); // autoplay pauses on a Big Win
       if (!freeNow) setAuto((a) => a - 1);
       void run();
     }, big ? 3200 : result?.freeWon ? 2200 : turbo ? 350 : 900);
