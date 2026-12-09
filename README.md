@@ -1,6 +1,6 @@
 # Neon Vault
 
-Social Casino mit Spielgeld (NVC): Crash, Avia Masters, Slots, Blackjack, Poker und Coinflip. Dazu Chat, Freunde, Quests, Bestenlisten, Support-Tickets und ein Admin-Bereich.
+Social Casino mit Spielgeld (NVC): Slots (8 Automaten), Crash, Roulette, Blackjack, Poker, Avia Masters, Glücksrad, Coinflip, Plinko, Mines, Hi-Lo, Keno und Rubbellos. Dazu Chat, Freunde, Turniere, Quests, Shop, Bestenlisten, Support-Tickets und ein Admin-Bereich.
 
 ## Einrichten (einmalig)
 
@@ -52,7 +52,7 @@ Damit der Mac beim Spielen nicht einschläft, lässt du nebenbei `caffeinate -d`
 | `npm run dev` | Entwicklungsserver mit Hot Reload |
 | `npm run build && npm start` | Produktion |
 | `npm run share` | Öffentliche HTTPS-Adresse per Tailscale Funnel |
-| `npm run check` | Typecheck, Lint und Tests |
+| `npm run check` | Typecheck, Lint und Tests (es gibt keine CI: Tests laufen lokal und beim Update auf dem Server) |
 | `npm test` | Spiel-Engines testen (Auszahlungsquoten, Poker-Hände, Side-Pots, Wirtschaft …) |
 | `npm run e2e` | Klick-Tests im echten Browser (eigener Testserver + leere Test-Datenbank); einmalig vorher `npx playwright install chromium` |
 | `npm run set-role -- Name ROLLE` | Rolle vergeben (OWNER, ADMIN, MODERATOR, SUPPORT, USER) |
@@ -64,7 +64,7 @@ Die Datenbank ist die Datei `prisma/dev.db`.
 
 ## Backups
 
-Der Server legt beim Start und danach einmal täglich eine gepackte Kopie der Datenbank (`neon-vault-<Datum>.db.gz`) in `backups/` ab (die letzten 14 Tage bleiben). Zurückspielen bei gestopptem Server: `gunzip -c neon-vault-<Datum>.db.gz > dev.db`. Von Hand geht es mit `npm run backup`. Anderer Ordner, z. B. auf einem USB-Stick: `BACKUP_DIR=/Volumes/Stick/neon-backups` in die `.env`.
+Der Server legt beim Start und danach einmal täglich eine gepackte Kopie der Datenbank (`neon-vault-<Datum>.db.gz`) in `backups/` ab (die letzten 14 Tage bleiben). Auf Wunsch kopiert `deploy/offsite-backup.sh` sie verschlüsselt auf ein zweites Ziel (rclone/rsync); dort bleiben 30 Tage. Zurückspielen bei gestopptem Server: `gunzip -c neon-vault-<Datum>.db.gz > dev.db`. Von Hand geht es mit `npm run backup`. Anderer Ordner, z. B. auf einem USB-Stick: `BACKUP_DIR=/Volumes/Stick/neon-backups` in die `.env`.
 
 Wiederherstellen: Server stoppen, gewünschte Datei als `prisma/dev.db` kopieren, Server starten.
 
