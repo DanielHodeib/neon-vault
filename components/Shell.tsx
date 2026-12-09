@@ -1,6 +1,6 @@
 'use client';
 
-import { ChevronDown, PanelLeftClose, PanelLeftOpen, ChartColumn, Coins as CoinsIcon, CloudRain, Gamepad2, Headphones, House, LogOut, Mail, Medal, Menu, MessageSquare, Settings, Shield, ShoppingBag, Swords, Target, Trophy, Users, X, Zap, type LucideIcon } from 'lucide-react';
+import { ChevronDown, PanelLeftClose, PanelLeftOpen, ChartColumn, Coins as CoinsIcon, CloudRain, Gamepad2, Headphones, House, LogOut, Mail, Medal, Menu, MessageSquare, Settings, Shield, ShoppingBag, Target, Trophy, Users, X, Zap, type LucideIcon } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useState, type ReactNode } from 'react';

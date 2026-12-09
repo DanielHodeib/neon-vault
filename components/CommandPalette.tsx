@@ -1,6 +1,6 @@
 'use client';
 
-import { ChartColumn, CornerDownLeft, Headphones, House, Mail, Medal, Search, Settings, Shield, ShoppingBag, Swords, Target, Trophy, UserRound, Users, type LucideIcon } from 'lucide-react';
+import { ChartColumn, CornerDownLeft, Headphones, House, Mail, Medal, Search, Settings, ShoppingBag, Target, Trophy, UserRound, Users, type LucideIcon } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useEffect, useMemo, useRef, useState } from 'react';
 

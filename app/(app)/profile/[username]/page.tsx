@@ -1,5 +1,4 @@
 import { Lock } from 'lucide-react';
-import Link from 'next/link';
 import { notFound } from 'next/navigation';
 
 import { sendFriendRequest } from '@/app/actions/social';
