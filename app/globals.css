@@ -244,7 +244,7 @@ body {
 @keyframes g-wiggle { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(-10deg); } 75% { transform: rotate(10deg); } }
 .group:hover .game-icon svg { animation-duration: .9s; animation-iteration-count: infinite; animation-timing-function: ease-in-out; animation-name: g-wiggle; }
 .group:hover .game-icon[data-game=crash] svg, .group:hover .game-icon[data-game=avia] svg { animation-name: g-rise; }
-.group:hover .game-icon[data-game=wheel] svg { animation-name: g-spin; animation-timing-function: linear; animation-duration: 1.4s; }
+.group:hover .game-icon[data-game=roulette] svg, .group:hover .game-icon[data-game=wheel] svg { animation-name: g-spin; animation-timing-function: linear; animation-duration: 1.4s; }
 .group:hover .game-icon[data-game=plinko] svg { animation-name: g-drop; animation-duration: .6s; }
 .group:hover .game-icon[data-game=coinflip] svg { animation-name: g-flip; animation-duration: .8s; }
 .group:hover .game-icon[data-game=mines] svg { animation-name: g-pulse; animation-duration: .7s; }

@@ -22,6 +22,12 @@ test('crash is back and opens', async () => {
   await expect(main().getByRole('heading', { name: 'Crash' })).toBeVisible();
 });
 
+test('roulette opens with its table', async () => {
+  await go(page, '/play/roulette');
+  await expect(main().getByRole('heading', { name: 'Roulette' })).toBeVisible();
+  await expect(main().getByText(/Setzen|Nichts geht mehr/).first()).toBeVisible();
+});
+
 test('crash takes two bets per round', async () => {
   await go(page, '/play/crash');
   await button('Zweiter Einsatz').click();

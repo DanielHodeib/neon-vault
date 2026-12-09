@@ -24,6 +24,7 @@ export const DAILY_POOL: Def[] = [
   d('d_slots_30', 'Slots-Grinder', '30 Slots-Spins ab 100 NVC.', 30, 4_000, { m: 'bets', games: ['slots'] }),
   d('d_slots_wins_3', 'Walzen-Glück', 'Gewinne 3 Slots-Runden.', 3, 3_500, { m: 'wins', games: ['slots'] }),
   d('d_arcade_12', 'Neugierig', '12 Runden in Keno oder Rubbellos.', 12, 4_000, { m: 'bets', games: ARCADE }),
+  d('d_roulette_8', 'Roulette-König', '8 Roulette-Einsätze.', 8, 3_000, { m: 'bets', games: ['roulette'] }),
   d('d_crash_5', 'Raketenstart', '5 Einsätze beim Crash.', 5, 3_000, { m: 'bets', games: ['crash'] }),
   d('d_avia_5', 'Raketenstart', '5 Einsätze bei Avia Masters.', 5, 3_000, { m: 'bets', games: ['avia'] }),
   d('d_crash_wins_2', 'Rechtzeitig raus', 'Steig 2× beim Crash aus und gewinne.', 2, 3_500, { m: 'wins', games: ['crash'] }),

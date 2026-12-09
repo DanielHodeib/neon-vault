@@ -23,6 +23,7 @@ import { refundMines, registerMines } from './mines';
 import { registerPlinko } from './plinko';
 import { registerArcade } from './arcade';
 import { registerWatch } from './watch';
+import { refundRoulette, registerRoulette, startRoulette } from './roulette';
 import { refundWheel, registerWheel, startWheel } from './wheel';
 import { empty, handle, type GameSocket } from './socket';
 
@@ -32,7 +33,8 @@ export function setupRealtime(io: Server) {
   hub.io = io;
   startCrash(io);
   startWheel(io);
-  const handlers = [registerCrash, registerAvia, registerCoinflip, registerSlots, registerMines, registerPlinko, registerHilo, registerWheel, registerDm, registerArcade, registerWatch, registerBlackjack(io), registerPoker(io)];
+  startRoulette(io);
+  const handlers = [registerCrash, registerAvia, registerRoulette, registerCoinflip, registerSlots, registerMines, registerPlinko, registerHilo, registerWheel, registerDm, registerArcade, registerWatch, registerBlackjack(io), registerPoker(io)];
 
   // The session cookie is the only source of identity; nothing from the client is trusted.
   io.use(async (socket, next) => {
@@ -117,7 +119,7 @@ export function setupRealtime(io: Server) {
 export async function closeAndRefund() {
   await new Promise<void>((resolve) => (hub.io ? hub.io.close(() => resolve()) : resolve()));
   await settleInflight();
-  for (const refund of [refundCrash, refundCoinflip, refundMines, refundHilo, refundWheel, refundBlackjack, refundPoker]) await refund();
+  for (const refund of [refundCrash, refundRoulette, refundCoinflip, refundMines, refundHilo, refundWheel, refundBlackjack, refundPoker]) await refund();
 }
 
 /** Chat command `/tip Name 100`: gives NVC to another player and announces it. */

@@ -1,4 +1,4 @@
-import { ArrowUpDown, Bomb, Cherry, Club, Coins, FerrisWheel, Grid3x3, Plane, Rocket, Spade, Sparkles, Triangle, type LucideIcon } from 'lucide-react';
+import { ArrowUpDown, Bomb, Cherry, CircleDot, Club, Coins, FerrisWheel, Grid3x3, Plane, Rocket, Spade, Sparkles, Triangle, type LucideIcon } from 'lucide-react';
 
 // Every game once: sidebar, games panel, lobby and phone sheet all read this list.
 export type GameCategory = 'live' | 'tables' | 'solo';
@@ -12,6 +12,7 @@ export const CATEGORIES: { key: GameCategory; label: string; hint: string }[] = 
 
 export const GAME_LIST: GameEntry[] = [
   { slug: 'crash', name: 'Crash', text: 'Rechtzeitig aussteigen', icon: Rocket, tint: '#3ddc97', category: 'live' },
+  { slug: 'roulette', name: 'Roulette', text: 'Europäisch, live', icon: CircleDot, tint: '#ff8a4c', category: 'live' },
   { slug: 'wheel', name: 'Glücksrad', text: 'Alle drehen gemeinsam', icon: FerrisWheel, tint: '#34d399', category: 'live' },
   { slug: 'coinflip', name: 'Coinflip', text: 'Solo oder im Duell', icon: Coins, tint: '#4cc2ff', category: 'live' },
   { slug: 'blackjack', name: 'Blackjack', text: 'Solo oder am Tisch', icon: Spade, tint: '#7aa2ff', category: 'tables' },

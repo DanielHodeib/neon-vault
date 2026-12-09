@@ -23,6 +23,7 @@ export const GAME_NAMES: Record<string, string> = {
   plinko: 'Plinko',
   hilo: 'Hi-Lo',
   wheel: 'Glücksrad',
+  roulette: 'Roulette',
   scratch: 'Rubbellos',
   keno: 'Keno',
 };

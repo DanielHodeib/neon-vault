@@ -6,6 +6,7 @@ import { Avia } from '@/components/games/Avia';
 import { Crash } from '@/components/games/Crash';
 import { HiLo } from '@/components/games/HiLo';
 import { Mines } from '@/components/games/Mines';
+import { Roulette } from '@/components/games/Roulette';
 import { Plinko } from '@/components/games/Plinko';
 import { Poker } from '@/components/games/Poker';
 import { Slots } from '@/components/games/Slots';
@@ -15,6 +16,7 @@ import { Scratch } from '@/components/games/Scratch';
 
 const GAMES = {
   crash: <Crash />,
+  roulette: <Roulette />,
   avia: <Avia />,
   slots: <Slots />,
   blackjack: <Blackjack />,

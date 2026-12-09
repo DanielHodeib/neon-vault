@@ -32,6 +32,6 @@ export const streakMultiplier = (streak: number) => 1 + Math.min(Math.max(streak
 export const TICKER_MIN = 5_000;
 
 /** Emoji reactions in the live games; everyone in the same room sees them rise over the board. */
-export const REACTION_ROOMS = ['crash', 'wheel', 'coinflip'] as const;
+export const REACTION_ROOMS = ['crash', 'roulette', 'wheel', 'coinflip'] as const;
 export type ReactionRoom = (typeof REACTION_ROOMS)[number];
 export const REACTIONS = ['🔥', '😱', '💀', '🚀', '😂', '💰'] as const;
