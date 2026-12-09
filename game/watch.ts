@@ -9,15 +9,12 @@ import { empty, handle, onAfterEvent, type GameSocket, type Register } from './s
 /** Socket events whose reply is a finished round, and the game they belong to. */
 const ROUND_EVENTS: Record<string, string> = {
   'slots:spin': 'slots',
-  'dice:roll': 'dice',
   'plinko:drop': 'plinko',
   'coinflip:solo': 'coinflip',
   'mines:cashout': 'mines',
   'mines:reveal': 'mines',
   'hilo:cashout': 'hilo',
   'hilo:guess': 'hilo',
-  'tower:cashout': 'tower',
-  'tower:pick': 'tower',
   'scratch:buy': 'scratch',
   'keno:play': 'keno',
   'avia:play': 'avia',

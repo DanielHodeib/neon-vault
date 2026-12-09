@@ -1,9 +1,8 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { diceChance, diceMultiplier, hiloChance, hiloStep, minesMultiplier, PLINKO, PLINKO_ROWS } from '../lib/solo';
+import { hiloChance, hiloStep, minesMultiplier, PLINKO, PLINKO_ROWS } from '../lib/solo';
 import { judge } from './hilo';
-import { randInt } from './rng';
 
 const choose = (n: number, k: number) => {
   let c = 1;
@@ -18,15 +17,6 @@ test('plinko tables are symmetric and pay back 97–99 %', () => {
     const rtp = table.reduce((s, m, k) => s + (m * choose(PLINKO_ROWS, k)) / 2 ** PLINKO_ROWS, 0);
     assert.ok(rtp >= 0.97 && rtp <= 0.99, `${risk} RTP ${rtp}`);
   }
-});
-
-test('dice multiplier and win chance', () => {
-  assert.equal(diceMultiplier(50), 1.98);
-  assert.equal(diceMultiplier(diceChance(98, 'under')), 1.01);
-  const n = 200_000;
-  let wins = 0;
-  for (let i = 0; i < n; i++) if (randInt(10_000) / 100 < 25) wins++;
-  assert.ok(Math.abs(wins / n - 0.25) < 0.01, `under 25 hit ${wins / n}`);
 });
 
 test('mines multiplier matches the formula and grows with each reveal', () => {

@@ -1,4 +1,4 @@
-import { ArrowUpDown, Bomb, Building2, Cherry, Club, Coins, Dices, FerrisWheel, Grid3x3, Plane, Rocket, Spade, Sparkles, Triangle, type LucideIcon } from 'lucide-react';
+import { ArrowUpDown, Bomb, Cherry, Club, Coins, FerrisWheel, Grid3x3, Plane, Rocket, Spade, Sparkles, Triangle, type LucideIcon } from 'lucide-react';
 
 // Every game once: sidebar, games panel, lobby and phone sheet all read this list.
 export type GameCategory = 'live' | 'tables' | 'solo';
@@ -20,10 +20,8 @@ export const GAME_LIST: GameEntry[] = [
   { slug: 'slots', name: 'Slots', text: '8 Automaten', icon: Cherry, tint: '#e4c06a', category: 'solo' },
   { slug: 'mines', name: 'Mines', text: 'Felder aufdecken, Bomben meiden', icon: Bomb, tint: '#f87171', category: 'solo' },
   { slug: 'plinko', name: 'Plinko', text: 'Kugel fallen lassen', icon: Triangle, tint: '#f472b6', category: 'solo' },
-  { slug: 'dice', name: 'Dice', text: 'Drüber oder drunter', icon: Dices, tint: '#a5b4c8', category: 'solo' },
   { slug: 'hilo', name: 'Hi-Lo', text: 'Höher oder tiefer?', icon: ArrowUpDown, tint: '#22d3ee', category: 'solo' },
   { slug: 'scratch', name: 'Rubbellos', text: 'Freirubbeln, 3 gleiche gewinnen', icon: Sparkles, tint: '#facc15', category: 'solo' },
-  { slug: 'tower', name: 'Tower', text: 'Stockwerk für Stockwerk nach oben', icon: Building2, tint: '#818cf8', category: 'solo' },
   { slug: 'keno', name: 'Keno', text: '10 Zahlen tippen, 10 werden gezogen', icon: Grid3x3, tint: '#2dd4bf', category: 'solo' },
 ];
 

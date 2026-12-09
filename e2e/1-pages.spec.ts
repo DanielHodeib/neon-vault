@@ -27,8 +27,8 @@ test('every page opens without a crash', async ({ page }) => {
   }
   // Ctrl+K quick search jumps to a game
   await page.keyboard.press('Control+k');
-  await page.getByPlaceholder('Spiel, Seite oder Spieler …').fill('dice');
+  await page.getByPlaceholder('Spiel, Seite oder Spieler …').fill('plinko');
   await page.keyboard.press('Enter');
-  await expect(page).toHaveURL(/\/play\/dice/);
+  await expect(page).toHaveURL(/\/play\/plinko/);
   expect(errors).toEqual([]);
 });

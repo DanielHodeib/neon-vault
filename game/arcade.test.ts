@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { KENO_DRAWN, KENO_NUMBERS, KENO_PAYS, SCRATCH_FIELDS, SCRATCH_PRIZES, TOWER_DOORS, TOWER_FLOORS, towerMultiplier } from '../lib/arcade';
+import { KENO_DRAWN, KENO_NUMBERS, KENO_PAYS, SCRATCH_FIELDS, SCRATCH_PRIZES } from '../lib/arcade';
 import { kenoResult, scratchCard } from './arcade';
 
 const choose = (n: number, k: number) => {
@@ -31,16 +31,5 @@ test('keno: every pick count returns 94–98 %, hits are counted right', () => {
   }
   assert.deepEqual(kenoResult([1, 2, 3], [3, 2, 9, 10, 11, 12, 13, 14, 15, 16]), { hits: 2, multiplier: 4 });
   assert.deepEqual(kenoResult([5], [1, 2, 3, 4, 6, 7, 8, 9, 10, 11]), { hits: 0, multiplier: 0 });
-});
-
-test('tower: 97 % at every floor, multipliers grow', () => {
-  for (const risk of ['easy', 'medium', 'hard'] as const) {
-    const safe = (TOWER_DOORS[risk] - 1) / TOWER_DOORS[risk];
-    for (let f = 1; f <= TOWER_FLOORS; f++) {
-      const rtp = towerMultiplier(risk, f) * safe ** f;
-      assert.ok(rtp <= 0.97 + 1e-9 && rtp > 0.95, `${risk} floor ${f}: ${rtp}`);
-      assert.ok(towerMultiplier(risk, f) > towerMultiplier(risk, f - 1));
-    }
-  }
 });
 

@@ -1,4 +1,4 @@
-// Pure math for the single-player games (Mines, Dice, Plinko); shared by server and browser.
+// Pure math for the single-player games (Mines, Plinko, Hi-Lo); shared by server and browser.
 
 export const MINES_TILES = 25;
 export const MINES_MIN = 1;
@@ -12,13 +12,8 @@ export function minesMultiplier(mines: number, revealed: number) {
   return revealed ? Math.floor((99 / p) + 1e-9) / 100 : 1;
 }
 
-export const DICE_MIN = 1;
-export const DICE_MAX = 98;
-export type DiceSide = 'under' | 'over';
 
-export const diceChance = (target: number, side: DiceSide) => (side === 'under' ? target : 100 - target);
 /** 1 % house edge. */
-export const diceMultiplier = (chance: number) => Math.floor(9900 / chance) / 100;
 
 export const PLINKO_ROWS = 12;
 export type PlinkoRisk = 'low' | 'medium' | 'high';

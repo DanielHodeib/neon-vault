@@ -20,7 +20,7 @@ const kinds = async (id: string) => (await m.hub.db.ledgerEntry.findMany({ where
 
 test('win: stake leaves, payout arrives, the reply is passed through', async () => {
   const u = await user();
-  const reply = await m.instant.instantRound(u, 'dice', 100, () => ({ roll: 12.34, payout: 250 }));
+  const reply = await m.instant.instantRound(u, 'plinko', 100, () => ({ roll: 12.34, payout: 250 }));
   assert.deepEqual(reply, { roll: 12.34, payout: 250 });
   assert.equal(await balance(u), 10_150);
   assert.deepEqual(await kinds(u), ['BET:-100', 'WIN:250']);
@@ -28,7 +28,7 @@ test('win: stake leaves, payout arrives, the reply is passed through', async () 
 
 test('loss: only the stake is booked, no payout entry', async () => {
   const u = await user();
-  await m.instant.instantRound(u, 'dice', 100, () => ({ payout: 0 }));
+  await m.instant.instantRound(u, 'plinko', 100, () => ({ payout: 0 }));
   assert.equal(await balance(u), 9_900);
   assert.deepEqual(await kinds(u), ['BET:-100']);
 });
@@ -43,7 +43,7 @@ test('push: the stake comes back as a cancelled bet, and the flag is not in the 
 
 test('a failing outcome gives the stake back instead of eating it', async () => {
   const u = await user();
-  await assert.rejects(m.instant.instantRound(u, 'dice', 100, () => { throw new Error('boom'); }), /boom/);
+  await assert.rejects(m.instant.instantRound(u, 'plinko', 100, () => { throw new Error('boom'); }), /boom/);
   assert.equal(await balance(u), 10_000);
   assert.deepEqual(await kinds(u), ['BET:-100', 'CANCEL:100']);
 });
@@ -51,7 +51,7 @@ test('a failing outcome gives the stake back instead of eating it', async () => 
 test('not enough money: nothing is played', async () => {
   const u = await user(50);
   let played = false;
-  await assert.rejects(m.instant.instantRound(u, 'dice', 100, () => ((played = true), { payout: 0 })), /Guthaben/);
+  await assert.rejects(m.instant.instantRound(u, 'plinko', 100, () => ((played = true), { payout: 0 })), /Guthaben/);
   assert.equal(played, false);
   assert.equal(await balance(u), 50);
 });

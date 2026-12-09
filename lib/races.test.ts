@@ -26,7 +26,7 @@ test('daily spin: five parallel spins pay exactly once', async () => {
 
 test('bets: parallel stakes can never overdraw the balance', async () => {
   const u = await user(100);
-  const results = await Promise.allSettled(Array.from({ length: 5 }, () => m.wallet.placeBet(u.id, 60, 'dice')));
+  const results = await Promise.allSettled(Array.from({ length: 5 }, () => m.wallet.placeBet(u.id, 60, 'plinko')));
   assert.equal(results.filter((r) => r.status === 'fulfilled').length, 1);
   assert.equal(await balanceOf(u.id), 40);
 });

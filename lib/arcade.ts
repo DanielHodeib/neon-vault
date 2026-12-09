@@ -1,4 +1,4 @@
-// Pure data for the arcade games (scratch card, tower, keno, video poker), shared by server and browser.
+// Pure data for the arcade games (scratch card, keno), shared by server and browser.
 // Every table is checked for its payout rate in game/arcade.test.ts.
 
 // ── Rubbellos (scratch card): 3×3 fields, three equal symbols win ────────────────────────────────
@@ -11,19 +11,6 @@ export const SCRATCH_PRIZES = [
   { symbol: '🔔', multiplier: 1, chance: 0.18 },
 ] as const;
 export const SCRATCH_FIELDS = 9;
-
-// ── Tower: climb floors, one door per floor hides a trap ─────────────────────────────────────────
-export type TowerRisk = 'easy' | 'medium' | 'hard';
-export const TOWER_FLOORS = 8;
-/** Doors per floor; exactly one is a trap. */
-export const TOWER_DOORS: Record<TowerRisk, number> = { easy: 4, medium: 3, hard: 2 };
-export const TOWER_RISK_LABEL: Record<TowerRisk, string> = { easy: 'Leicht', medium: 'Mittel', hard: 'Schwer' };
-/** Cash-out multiplier after `floors` safe floors (3 % house edge). */
-export function towerMultiplier(risk: TowerRisk, floors: number) {
-  if (floors === 0) return 1;
-  const safe = (TOWER_DOORS[risk] - 1) / TOWER_DOORS[risk];
-  return Math.floor((0.97 / safe ** floors) * 100) / 100;
-}
 
 // ── Keno: 40 numbers, pick 1–10, the house draws 10 ──────────────────────────────────────────────
 export const KENO_NUMBERS = 40;

@@ -17,12 +17,6 @@ test.afterAll(() => expect(errors).toEqual([]));
 const main = () => page.locator('main');
 const button = (name: string | RegExp) => main().getByRole('button', { name }).first();
 
-test('dice', async () => {
-  await go(page, '/play/dice');
-  await button('Würfeln').click();
-  await expect(main().getByText(/^\d{1,2},\d{2}$/).first()).toBeVisible(); // the rolled number, win or lose
-});
-
 test('crash is back and opens', async () => {
   await go(page, '/play/crash');
   await expect(main().getByRole('heading', { name: 'Crash' })).toBeVisible();
@@ -88,13 +82,6 @@ test('scratch card', async () => {
   await button(/Los kaufen/).click();
   await button('Alles aufdecken').click();
   await expect(main().getByText(/NVC|Leider nichts/).first()).toBeVisible();
-});
-
-test('tower', async () => {
-  await go(page, '/play/tower');
-  await button('Start').click();
-  await main().getByRole('button', { name: 'Stockwerk 1, Tür 1' }).click();
-  await expect(main().getByText(/Stockwerk 2 von 8|In die Falle getappt/)).toBeVisible();
 });
 
 test('mines', async () => {

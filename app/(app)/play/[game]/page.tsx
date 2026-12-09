@@ -4,7 +4,6 @@ import { Blackjack } from '@/components/games/Blackjack';
 import { Coinflip } from '@/components/games/Coinflip';
 import { Avia } from '@/components/games/Avia';
 import { Crash } from '@/components/games/Crash';
-import { Dice } from '@/components/games/Dice';
 import { HiLo } from '@/components/games/HiLo';
 import { Mines } from '@/components/games/Mines';
 import { Plinko } from '@/components/games/Plinko';
@@ -13,7 +12,6 @@ import { Slots } from '@/components/games/Slots';
 import { Wheel } from '@/components/games/Wheel';
 import { Keno } from '@/components/games/Keno';
 import { Scratch } from '@/components/games/Scratch';
-import { Tower } from '@/components/games/Tower';
 
 const GAMES = {
   crash: <Crash />,
@@ -23,12 +21,10 @@ const GAMES = {
   poker: <Poker />,
   coinflip: <Coinflip />,
   mines: <Mines />,
-  dice: <Dice />,
   plinko: <Plinko />,
   hilo: <HiLo />,
   wheel: <Wheel />,
   scratch: <Scratch />,
-  tower: <Tower />,
   keno: <Keno />,
 };
 

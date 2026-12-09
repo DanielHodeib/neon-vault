@@ -7,16 +7,11 @@ import {
   KENO_PAYS,
   SCRATCH_FIELDS,
   SCRATCH_PRIZES,
-  TOWER_DOORS,
-  TOWER_FLOORS,
-  towerMultiplier,
-  type TowerRisk,
 } from '@/lib/arcade';
 import { UserError } from '@/lib/hub';
-import { cancelBet, payout, placeBet } from '@/lib/wallet';
 import { instantRound } from './instant';
-import { rand, randInt, shuffle } from './rng';
-import { amount, empty, handle, type Register } from './socket';
+import { rand, shuffle } from './rng';
+import { amount, handle, type Register } from './socket';
 
 
 // ── Rubbellos ────────────────────────────────────────────────────────────────────────────────────
@@ -38,14 +33,6 @@ export function kenoResult(picks: number[], drawn: number[]) {
   const hits = picks.filter((n) => drawn.includes(n)).length;
   return { hits, multiplier: KENO_PAYS[picks.length]?.[hits] ?? 0 };
 }
-
-// ── State of the games with more than one step ───────────────────────────────────────────────────
-
-// `paid` is false while the stake is still being debited.
-type Tower = { bet: number; risk: TowerRisk; floor: number; traps: number[]; picks: number[]; paid: boolean };
-const towers = new Map<string, Tower>();
-
-const towerView = (t: Tower) => ({ bet: t.bet, risk: t.risk, floor: t.floor, picks: t.picks, multiplier: towerMultiplier(t.risk, t.floor), next: towerMultiplier(t.risk, t.floor + 1) });
 
 export const registerArcade: Register = (_io, socket) => {
   const { user } = socket.data;
@@ -77,69 +64,4 @@ export const registerArcade: Register = (_io, socket) => {
     { play: true },
   );
 
-  // Tower
-  const tower = () => {
-    const t = towers.get(user.id);
-    if (!t?.paid) throw new UserError('Keine laufende Runde.');
-    return t;
-  };
-  const towerCashout = async (t: Tower) => {
-    towers.delete(user.id); // before the await so it can't pay twice
-    const multiplier = towerMultiplier(t.risk, t.floor);
-    const won = Math.floor(t.bet * multiplier);
-    await payout(user.id, won, 'tower');
-    return { multiplier, payout: won, traps: t.traps };
-  };
-
-  handle(socket, 'tower:state', empty, () => {
-    const t = towers.get(user.id);
-    return { round: t?.paid ? towerView(t) : null };
-  });
-
-  handle(
-    socket,
-    'tower:start',
-    z.object({ amount, risk: z.enum(['easy', 'medium', 'hard']) }),
-    async ({ amount, risk }) => {
-      if (towers.has(user.id)) throw new UserError('Du hast schon eine laufende Runde.');
-      const t: Tower = { bet: amount, risk, floor: 0, traps: Array.from({ length: TOWER_FLOORS }, () => randInt(TOWER_DOORS[risk])), picks: [], paid: false };
-      towers.set(user.id, t); // reserve before the await
-      try {
-        await placeBet(user.id, amount, 'tower');
-      } catch (err) {
-        towers.delete(user.id);
-        throw err;
-      }
-      t.paid = true;
-      return { round: towerView(t) };
-    },
-    { play: true },
-  );
-
-  handle(socket, 'tower:pick', z.object({ door: z.number().int().min(0).max(3) }), async ({ door }) => {
-    const t = tower();
-    if (door >= TOWER_DOORS[t.risk]) throw new UserError('Diese Tür gibt es nicht.');
-    if (t.traps[t.floor] === door) {
-      towers.delete(user.id);
-      return { trap: true, door, traps: t.traps, payout: 0 };
-    }
-    t.picks.push(door);
-    t.floor++;
-    if (t.floor === TOWER_FLOORS) return { trap: false, done: true, ...(await towerCashout(t)) };
-    return { trap: false, round: towerView(t) };
-  });
-
-  handle(socket, 'tower:cashout', empty, async () => {
-    const t = tower();
-    if (!t.floor) throw new UserError('Steig zuerst mindestens ein Stockwerk hoch.');
-    return towerCashout(t);
-  });
-
 };
-
-/** Shutdown: open towers get their stake back. */
-export async function refundArcade() {
-  const open = [...towers.entries()].filter(([, t]) => t.paid);
-  towers.clear();
-  for (const [userId, t] of open) await cancelBet(userId, t.bet, 'tower').catch(console.error);
-}
