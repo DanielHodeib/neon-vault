@@ -20,7 +20,7 @@ export const crashPointFrom = (r: number) => Math.min(MAX_POINT, Math.max(1, Mat
 
 
 // `paid` is false while the stake is still being debited.
-type Bet = { userId: string; username: string; amount: number; auto: number | null; cashedAt: number | null; paid: boolean };
+type Bet = { slot: number; userId: string; username: string; amount: number; auto: number | null; cashedAt: number | null; paid: boolean };
 
 const round = {
   id: 0,
@@ -29,9 +29,12 @@ const round = {
   startsAt: 0,
   startedAt: 0,
   multiplier: 1,
-  bets: new Map<string, Bet>(),
+  bets: new Map<string, Bet>(), // key: `${userId}:${slot}`
   history: [] as number[],
 };
+
+const SLOTS = 2; // every player can ride two bets per round, each with its own auto cash-out
+const key = (userId: string, slot: number) => `${userId}:${slot}`;
 
 const crashState = () => ({
   id: round.id,
@@ -41,7 +44,7 @@ const crashState = () => ({
   multiplier: round.multiplier,
   point: round.phase === 'crashed' ? round.point : null,
   history: round.history,
-  bets: [...round.bets.values()].map(({ userId, username, amount, cashedAt }) => ({ userId, username, amount, cashedAt })),
+  bets: [...round.bets.values()].map(({ slot, userId, username, amount, cashedAt }) => ({ slot, userId, username, amount, cashedAt })),
 });
 
 async function cashOut(io: Server, bet: Bet, at: number) {
@@ -55,7 +58,7 @@ async function cashOut(io: Server, bet: Bet, at: number) {
 
 export function startCrash(io: Server) {
   const newRound = () => {
-    Object.assign(round, { id: round.id + 1, phase: 'waiting', point: crashPointFrom(rand()), startsAt: Date.now() + WAIT_MS, multiplier: 1, bets: new Map() });
+    Object.assign(round, { id: round.id + 1, phase: 'waiting', point: crashPointFrom(rand()), startsAt: Date.now() + WAIT_MS, multiplier: 1, bets: new Map<string, Bet>() });
     io.to('crash').emit('crash:state', crashState());
     setTimeout(run, WAIT_MS);
   };
@@ -101,20 +104,23 @@ export const registerCrash: Register = (io, socket) => {
     return { state: crashState() };
   });
 
+  const slotField = z.number().int().min(0).max(SLOTS - 1).default(0);
+  const slotOf = z.object({ slot: slotField });
+
   handle(
     socket,
     'crash:bet',
-    z.object({ amount, auto: z.number().min(1.01).max(MAX_POINT).nullable().optional() }),
-    async ({ amount, auto }) => {
+    z.object({ amount, auto: z.number().min(1.01).max(MAX_POINT).nullable().optional(), slot: slotField }),
+    async ({ amount, auto, slot }) => {
       if (round.phase !== 'waiting') throw new UserError('Runde läuft bereits – warte auf die nächste.');
-      if (round.bets.has(user.id)) throw new UserError('Du hast in dieser Runde schon gesetzt.');
-      const bet: Bet = { userId: user.id, username: user.username, amount, auto: auto ?? null, cashedAt: null, paid: false };
-      round.bets.set(user.id, bet); // reserve the slot before the await
+      if (round.bets.has(key(user.id, slot))) throw new UserError('Du hast in dieser Runde schon gesetzt.');
+      const bet: Bet = { slot, userId: user.id, username: user.username, amount, auto: auto ?? null, cashedAt: null, paid: false };
+      round.bets.set(key(user.id, slot), bet); // reserve the slot before the await
       try {
         await placeBet(user.id, amount, 'crash');
         bet.paid = true;
       } catch (err) {
-        round.bets.delete(user.id);
+        round.bets.delete(key(user.id, slot));
         throw err;
       }
       io.to('crash').emit('crash:state', crashState());
@@ -122,16 +128,16 @@ export const registerCrash: Register = (io, socket) => {
     { play: true },
   );
 
-  handle(socket, 'crash:cancel', empty, async () => {
-    const bet = round.bets.get(user.id);
+  handle(socket, 'crash:cancel', slotOf, async ({ slot }) => {
+    const bet = round.bets.get(key(user.id, slot));
     if (!bet?.paid || round.phase !== 'waiting') throw new UserError('Nichts zu stornieren.');
-    round.bets.delete(user.id);
+    round.bets.delete(key(user.id, slot));
     await cancelBet(user.id, bet.amount, 'crash');
     io.to('crash').emit('crash:state', crashState());
   });
 
-  handle(socket, 'crash:cashout', empty, async () => {
-    const bet = round.bets.get(user.id);
+  handle(socket, 'crash:cashout', slotOf, async ({ slot }) => {
+    const bet = round.bets.get(key(user.id, slot));
     if (round.phase !== 'running' || !bet?.paid || bet.cashedAt) throw new UserError('Kein aktiver Einsatz.');
     return { win: await cashOut(io, bet, round.multiplier) };
   });

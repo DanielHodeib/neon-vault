@@ -28,6 +28,19 @@ test('crash is back and opens', async () => {
   await expect(main().getByRole('heading', { name: 'Crash' })).toBeVisible();
 });
 
+test('crash takes two bets per round', async () => {
+  await go(page, '/play/crash');
+  await button('Zweiter Einsatz').click();
+  const place = main().getByRole('button', { name: 'Einsatz platzieren' });
+  await expect(main().getByText(/^[5-7]\.\ds$/)).toBeVisible({ timeout: 25_000 }); // start of a waiting phase: plenty of time left to bet
+  await expect(place).toHaveCount(2);
+  await place.first().click();
+  await expect(place).toHaveCount(1);
+  await place.first().click();
+  const cancel = main().getByRole('button', { name: 'Einsatz zurückziehen' });
+  await expect(cancel).toHaveCount(2); // both bets are in; they just ride the round out
+});
+
 test('avia masters', async () => {
   await go(page, '/play/avia');
   await button('Turbo').click();

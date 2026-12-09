@@ -12,22 +12,64 @@ import { sound } from './sound';
 import { useCue } from './useCue';
 import { useT } from '@/components/I18n';
 
-type Bet = { userId: string; username: string; amount: number; cashedAt: number | null };
+type Bet = { slot: number; userId: string; username: string; amount: number; cashedAt: number | null };
 type State = { id: number; phase: 'waiting' | 'running' | 'crashed'; startsAt: number; startedAt: number; multiplier: number; point: number | null; history: number[]; bets: Bet[] };
 
 const W = 600;
 const H = 300;
 
-export function Crash() {
+/** One bet slot: stake, auto cash-out, bet/cash-out button and auto-bet (repeats the stake every round). */
+function BetPanel({ slot, state, multiplier }: { slot: number; state: State; multiplier: number }) {
   const t = useT();
   const { call, balance, me } = useLive();
-  const [state, setState] = useState<State | null>(null);
-  const [multiplier, setMultiplier] = useState(1);
   const [amount, setAmount] = useState(100);
   const [auto, setAuto] = useState('');
-  const [now, setNow] = useState(() => Date.now());
   const [autoBet, setAutoBet] = useState(false);
   const tried = useRef(0);
+  const myBet = state.bets.find((b) => b.userId === me.id && b.slot === slot);
+  const autoAt = auto ? Number(auto.replace(',', '.')) : null;
+
+  // Auto bet: place the same stake every round until it fails (balance) or is switched off.
+  const open = state.phase === 'waiting' && !myBet;
+  useEffect(() => {
+    if (!autoBet || !open || tried.current === state.id) return;
+    tried.current = state.id;
+    void call('crash:bet', { amount, auto: autoAt, slot }).then((r) => !r && setAutoBet(false));
+  }, [autoBet, open, state.id, call, amount, autoAt, slot]);
+
+  return (
+    <div className="space-y-4">
+      <BetInput value={amount} onChange={setAmount} balance={balance} />
+      <div>
+        <label className="label">{t('Automatisch aussteigen bei')}</label>
+        <input className="input num" type="number" inputMode="decimal" step="0.1" min="1.01" placeholder="z. B. 2,00" value={auto} onChange={(e) => setAuto(e.target.value)} />
+      </div>
+      {state.phase === 'running' && myBet && !myBet.cashedAt ? (
+        <button className="btn-primary h-12 w-full text-base" onClick={() => call('crash:cashout', { slot })}>
+          {t('Auszahlen')} · <span className="num">{coins(Math.floor(myBet.amount * multiplier))}</span>
+        </button>
+      ) : state.phase === 'waiting' && myBet ? (
+        <button className="btn-secondary h-12 w-full" onClick={() => call('crash:cancel', { slot })}>{t('Einsatz zurückziehen')}</button>
+      ) : (
+        <button className="btn-primary h-12 w-full text-base" disabled={state.phase !== 'waiting'} onClick={() => call('crash:bet', { amount, auto: autoAt, slot })}>
+          {state.phase === 'waiting' ? t('Einsatz platzieren') : t('Nächste Runde abwarten')}
+        </button>
+      )}
+      <button className={`btn h-9 w-full border text-xs ${autoBet ? 'border-accent bg-accent/10' : 'border-line text-muted'}`} onClick={() => setAutoBet((v) => !v)}>
+        {t('Auto-Einsatz')}: {autoBet ? t('An') : t('Aus')}
+      </button>
+      {myBet?.cashedAt && <p className="text-center text-sm text-win">{t('Ausgestiegen bei {x}×', { x: myBet.cashedAt.toFixed(2) })}</p>}
+    </div>
+  );
+}
+
+export function Crash() {
+  const t = useT();
+  const { me } = useLive();
+  const [state, setState] = useState<State | null>(null);
+  const [multiplier, setMultiplier] = useState(1);
+  const [second, setSecond] = useState(false);
+  const [now, setNow] = useState(() => Date.now());
 
   const onState = useCallback((s: State) => {
     setState(s);
@@ -38,7 +80,8 @@ export function Crash() {
   useJoin<{ state: State }>('crash:join', useCallback((r) => onState(r.state), [onState]));
 
   const mine = state?.bets.find((b) => b.userId === me.id);
-  useCue(`${state?.phase}|${mine ? 'bet' : ''}|${mine?.cashedAt ?? ''}`, (next, prev) => {
+  const cashes = state?.bets.filter((b) => b.userId === me.id && b.cashedAt).length ?? 0;
+  useCue(`${state?.phase}|${mine ? 'bet' : ''}|${cashes || ''}`, (next, prev) => {
     const [phase, bet, cashed] = next.split('|');
     if (cashed && !prev.endsWith(`|${cashed}`)) sound.win(1);
     else if (phase !== prev.split('|')[0]) {
@@ -47,15 +90,6 @@ export function Crash() {
     }
   });
 
-  // Auto bet: place the same stake every round until it fails (balance) or is switched off.
-  const roundId = state?.id;
-  const open = state?.phase === 'waiting' && !mine;
-  useEffect(() => {
-    if (!autoBet || !open || !roundId || tried.current === roundId) return;
-    tried.current = roundId;
-    void call('crash:bet', { amount, auto: auto ? Number(auto.replace(',', '.')) : null }).then((r) => !r && setAutoBet(false));
-  }, [autoBet, open, roundId, call, amount, auto]);
-
   useEffect(() => {
     const t = setInterval(() => setNow(Date.now()), 200);
     return () => clearInterval(t);
@@ -63,7 +97,6 @@ export function Crash() {
 
   if (!state) return <GameFrame title="Crash" stage={<div className="panel aspect-[2/1] animate-pulse" />} controls={null} />;
 
-  const myBet = state.bets.find((b) => b.userId === me.id);
   const crashed = state.phase === 'crashed';
   const countdown = Math.max(0, (state.startsAt - now) / 1000);
 
@@ -126,26 +159,17 @@ export function Crash() {
 
   const controls = (
     <div className="card space-y-4">
-      <BetInput value={amount} onChange={setAmount} balance={balance} />
-      <div>
-        <label className="label">{t('Automatisch aussteigen bei')}</label>
-        <input className="input num" type="number" inputMode="decimal" step="0.1" min="1.01" placeholder="z. B. 2,00" value={auto} onChange={(e) => setAuto(e.target.value)} />
-      </div>
-      {state.phase === 'running' && myBet && !myBet.cashedAt ? (
-        <button className="btn-primary h-12 w-full text-base" onClick={() => call('crash:cashout')}>
-          {t('Auszahlen')} · <span className="num">{coins(Math.floor(myBet.amount * multiplier))}</span>
-        </button>
-      ) : state.phase === 'waiting' && myBet ? (
-        <button className="btn-secondary h-12 w-full" onClick={() => call('crash:cancel')}>{t('Einsatz zurückziehen')}</button>
+      <BetPanel slot={0} state={state} multiplier={multiplier} />
+      {second ? (
+        <>
+          <hr className="border-line" />
+          <BetPanel slot={1} state={state} multiplier={multiplier} />
+        </>
       ) : (
-        <button className="btn-primary h-12 w-full text-base" disabled={state.phase !== 'waiting'} onClick={() => call('crash:bet', { amount, auto: auto ? Number(auto.replace(',', '.')) : null })}>
-          {state.phase === 'waiting' ? t('Einsatz platzieren') : t('Nächste Runde abwarten')}
+        <button className="btn h-9 w-full border border-line text-xs text-muted hover:text-fg" onClick={() => setSecond(true)}>
+          + {t('Zweiter Einsatz')}
         </button>
       )}
-      <button className={`btn h-9 w-full border text-xs ${autoBet ? 'border-accent bg-accent/10' : 'border-line text-muted'}`} onClick={() => setAutoBet((v) => !v)}>
-        {t('Auto-Einsatz')}: {autoBet ? t('An') : t('Aus')}
-      </button>
-      {myBet?.cashedAt && <p className="text-center text-sm text-win">{t('Ausgestiegen bei {x}×', { x: myBet.cashedAt.toFixed(2) })}</p>}
     </div>
   );
 
@@ -157,7 +181,7 @@ export function Crash() {
       ) : (
         <ul className="divide-y divide-line text-sm">
           {state.bets.map((b) => (
-            <li key={b.userId} className="pop-in flex items-center justify-between gap-2 px-4 py-2.5">
+            <li key={`${b.userId}:${b.slot}`} className="pop-in flex items-center justify-between gap-2 px-4 py-2.5">
               <span className={`flex min-w-0 items-center gap-2 ${b.userId === me.id ? 'text-accent' : ''}`}>
                 <NameDot name={b.username} /> <span className="truncate">{b.username}</span>
               </span>
