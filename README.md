@@ -1,82 +1,53 @@
 # Neon Vault
 
-Social Casino mit Spielgeld (NVC): Slots (8 Automaten), Crash, Roulette, Blackjack, Poker, Avia Masters, Glücksrad, Coinflip, Plinko, Mines, Hi-Lo, Keno und Rubbellos. Dazu Chat, Freunde, Turniere, Quests, Shop, Bestenlisten, Support-Tickets und ein Admin-Bereich.
+Social Casino mit Spielgeld (NVC), ohne echtes Geld. Slots (8 Automaten), Crash, Roulette, Blackjack, Poker, Avia Masters, Glücksrad, Coinflip, Plinko, Mines, Hi-Lo, Keno und Rubbellos. Dazu Chat, Freunde, Turniere, Quests, Shop, Bestenlisten, Support-Tickets und ein Admin-Bereich.
 
-## Einrichten (einmalig)
+## Spielen
+
+**https://neonvault-casino.duckdns.org** öffnen, registrieren, fertig. Es muss nichts installiert werden.
+
+## Betrieb
+
+Die App läuft rund um die Uhr auf einem Oracle-Cloud-Server hinter Caddy (HTTPS). Jeder Push auf `main` geht automatisch live:
+
+1. Alle 2 Minuten prüft `deploy/auto-update.sh`, ob es einen neuen Stand gibt.
+2. Es klont ihn, installiert, führt die Tests aus und baut.
+3. Dann tauscht es den Ordner, sichert vorher die Datenbank und prüft `/login`.
+4. Schlägt etwas fehl, geht es automatisch zurück auf den alten Stand.
+
+Einrichtung eines neuen Servers: [deploy/ANLEITUNG.md](deploy/ANLEITUNG.md).
+
+### Backups
+
+Der Server legt beim Start und danach täglich eine gepackte Kopie der Datenbank (`neon-vault-<Datum>.db.gz`) in `backups/` ab, die letzten 14 bleiben. `deploy/offsite-backup.sh` kopiert sie verschlüsselt auf ein zweites Ziel (rclone/rsync), dort bleiben 30 Tage.
+
+Zurückspielen bei gestopptem Server: `gunzip -c neon-vault-<Datum>.db.gz > dev.db`, die Datei als `prisma/dev.db` ablegen, Server starten.
+
+## Entwicklung
+
+Nur nötig, wer am Code arbeitet.
 
 ```bash
 npm install
-```
-
-```bash
 cp .env.example .env
+npm run dev
 ```
 
-## Starten
-
-```bash
-npm run build && npm start
-```
-
-Die App läuft dann auf http://localhost:3000. Beim Start werden Datenbank-Migrationen automatisch ausgeführt.
-
-Admin wirst du, indem du dich normal registrierst und dann in einem zweiten Terminal ausführst:
-
-```bash
-npm run set-role -- DeinName OWNER
-```
-
-## Online stellen (24/7, gratis)
-
-Schritt-für-Schritt-Anleitung für einen eigenen Server bei Oracle Cloud mit gratis Adresse: [deploy/ANLEITUNG.md](deploy/ANLEITUNG.md).
-
-## Mit Freunden spielen (Tailscale Funnel)
-
-Gratis, mit HTTPS und einer festen Adresse (`https://dein-mac.….ts.net`). Deine Freunde brauchen nichts zu installieren. Es funktioniert, solange dein Mac an ist und `npm start` läuft.
-
-1. Die Tailscale-App öffnen und anmelden, bis „Connected“ dasteht.
-2. In einem zweiten Terminal:
-   ```bash
-   npm run share
-   ```
-3. Die angezeigte `https://….ts.net`-Adresse an deine Freunde schicken.
-
-Beim allerersten Mal fragt Tailscale nach einer Freischaltung für Funnel. Blockiert dein Netzwerk die Seite `login.tailscale.com`, öffnest du den Link einfach am Handy über mobile Daten.
-
-Damit der Mac beim Spielen nicht einschläft, lässt du nebenbei `caffeinate -d` laufen. Beendet wird alles mit `Ctrl + C`; offene Einsätze werden dabei automatisch zurückgebucht.
-
-## Befehle
+Die App läuft dann auf http://localhost:3000. Beim Start werden die Datenbank-Migrationen automatisch ausgeführt. Admin wirst du, indem du dich registrierst und in einem zweiten Terminal `npm run set-role -- DeinName OWNER` ausführst.
 
 | Befehl | Was er tut |
 |---|---|
 | `npm run dev` | Entwicklungsserver mit Hot Reload |
-| `npm run build && npm start` | Produktion |
-| `npm run share` | Öffentliche HTTPS-Adresse per Tailscale Funnel |
-| `npm run check` | Typecheck, Lint und Tests (es gibt keine CI: Tests laufen lokal und beim Update auf dem Server) |
+| `npm run build && npm start` | Produktionsbuild lokal starten |
+| `npm run check` | Typecheck, Lint und Tests |
 | `npm test` | Spiel-Engines testen (Auszahlungsquoten, Poker-Hände, Side-Pots, Wirtschaft …) |
-| `npm run e2e` | Klick-Tests im echten Browser (eigener Testserver + leere Test-Datenbank); einmalig vorher `npx playwright install chromium` |
+| `npm run e2e` | Klick-Tests im echten Browser (eigener Testserver, leere Test-Datenbank); einmalig vorher `npx playwright install chromium` |
 | `npm run set-role -- Name ROLLE` | Rolle vergeben (OWNER, ADMIN, MODERATOR, SUPPORT, USER) |
 | `npm run db:migrate` | Neue Migration nach einer Schema-Änderung |
 | `npm run db:studio` | Datenbank im Browser ansehen |
 | `npm run backup` | Sofort ein Datenbank-Backup in `backups/` |
 
-Die Datenbank ist die Datei `prisma/dev.db`.
-
-## Backups
-
-Der Server legt beim Start und danach einmal täglich eine gepackte Kopie der Datenbank (`neon-vault-<Datum>.db.gz`) in `backups/` ab (die letzten 14 Tage bleiben). Auf Wunsch kopiert `deploy/offsite-backup.sh` sie verschlüsselt auf ein zweites Ziel (rclone/rsync); dort bleiben 30 Tage. Zurückspielen bei gestopptem Server: `gunzip -c neon-vault-<Datum>.db.gz > dev.db`. Von Hand geht es mit `npm run backup`. Anderer Ordner, z. B. auf einem USB-Stick: `BACKUP_DIR=/Volumes/Stick/neon-backups` in die `.env`.
-
-Wiederherstellen: Server stoppen, gewünschte Datei als `prisma/dev.db` kopieren, Server starten.
-
-## Projekt außerhalb von iCloud
-
-iCloud legt Kopien wie „datei 2.ts“ an und kann die Datenbank beschädigen. Darum gehört das Projekt in einen normalen Ordner:
-
-```bash
-mkdir -p ~/Projects && mv ~/Documents/Neon-Vault/neon-vault ~/Projects/neon-vault
-```
-
-Vorher den Server stoppen. Danach im neuen Ordner `npm run build && npm start`.
+Es gibt keine CI: Die Tests laufen lokal und beim Update auf dem Server.
 
 ## Aufbau
 
@@ -87,6 +58,7 @@ lib/           Datenbank, Sessions, Wallet-Journal, Quests, Events, Ränge
 app/actions/   Server Actions (Login, Profil, Freunde, Support, Admin)
 app/(app)/     eingeloggte Seiten · app/(auth)/ Login · app/(legal)/ Rechtstexte
 components/    UI, Socket-Provider, Spiel-Oberflächen
+deploy/        Server-Einrichtung, Auto-Update, Backups
 ```
 
 Grundregeln:

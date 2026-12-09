@@ -12,8 +12,7 @@
     "db:migrate": "prisma migrate dev",
     "backup": "tsx -e \"import('./lib/backup').then((b) => b.backupNow()).then(() => process.exit(0))\"",
     "db:studio": "prisma studio",
-    "set-role": "tsx scripts/set-role.ts",
-    "share": "tailscale funnel 3000"
+    "set-role": "tsx scripts/set-role.ts"
   },
   "dependencies": {
     "@prisma/client": "^6.19.3",

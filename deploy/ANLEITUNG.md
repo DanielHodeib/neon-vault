@@ -82,7 +82,7 @@ ssh -i ~/Downloads/ssh-key.key ubuntu@141.147.12.34 "sudo systemctl start neon-v
 
 Danach `https://neonvault.duckdns.org` öffnen und mit deinem bisherigen Konto anmelden.
 
-Ab jetzt läuft alles auf dem Server. Den Mac-Server und Tailscale Funnel brauchst du nicht mehr.
+Ab jetzt läuft alles auf dem Server.
 
 ---
 
