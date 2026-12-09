@@ -42,7 +42,7 @@ export default async function LeaderboardPage({ searchParams }: PageProps<'/lead
   } else {
     rows = (await db.user.findMany({ orderBy: { xp: 'desc' }, take: 10, select: { username: true, xp: true } })).map((u) => ({ name: u.username, raw: u.xp, value: t('Level {n}', { n: levelOf(u.xp) }) }));
   }
-  const looks = new Map((await db.user.findMany({ where: { username: { in: rows.map((r) => r.name) } }, select: { username: true, avatarUrl: true, frame: true, clanTag: true } })).map((u) => [u.username, u]));
+  const looks = new Map((await db.user.findMany({ where: { username: { in: rows.map((r) => r.name) } }, select: { username: true, avatarUrl: true, frame: true } })).map((u) => [u.username, u]));
   const peak = Math.max(1, ...rows.map((r) => Math.abs(r.raw)));
   const top = rows.slice(0, 3);
   const rest = rows.slice(3);
@@ -74,7 +74,6 @@ export default async function LeaderboardPage({ searchParams }: PageProps<'/lead
                   <span className={`num text-xs font-bold ${MEDAL_TEXT[i]}`}>#{i + 1}</span>
                   <Avatar url={look?.avatarUrl} name={r.name} size={i === 0 ? 64 : 48} frame={look?.frame} />
                   <p className={`max-w-full truncate text-sm font-semibold ${r.name === me.username ? 'text-accent' : ''}`}>
-                    {look?.clanTag && <span className="text-faint">[{look.clanTag}] </span>}
                     <UserLink name={r.name} />
                   </p>
                   <p className={`num text-sm font-semibold sm:text-base ${tone ? (r.positive ? 'text-win' : 'text-loss') : MEDAL_TEXT[i]}`}>{r.value}</p>
@@ -93,7 +92,6 @@ export default async function LeaderboardPage({ searchParams }: PageProps<'/lead
                       <span className="num w-5 text-center text-xs text-faint">{i + 4}</span>
                       <Avatar url={look?.avatarUrl} name={r.name} size={28} frame={look?.frame} />
                       <span className="min-w-0 flex-1 truncate">
-                        {look?.clanTag && <span className="text-xs text-faint">[{look.clanTag}] </span>}
                         <UserLink name={r.name} />
                       </span>
                       <span className="relative hidden h-1.5 w-28 overflow-hidden rounded-full bg-raised sm:block">

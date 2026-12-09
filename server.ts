@@ -10,7 +10,6 @@ import { startTournaments } from './lib/tournament';
 import { CHAT_KEEP, loadMaintenance, startCountdown, startEventScheduler } from './lib/events';
 import { loadBigWins } from './lib/bigwins';
 import { loadChat } from './lib/chatlog';
-import { syncClanTags } from './lib/clanService';
 import { db, hub, type ChatMessage } from './lib/hub';
 import { loadMutes } from './lib/moderation';
 
@@ -28,12 +27,16 @@ async function main() {
   await loadBigWins();
   hub.chat = await loadChat<ChatMessage>('global', CHAT_KEEP);
   await loadMutes();
-  const fixedTags = await syncClanTags();
-  if (fixedTags) console.log(`> Clan-Tags repariert: ${fixedTags}`);
   // Expired logins are useless; drop them now and once a day so the table doesn't grow forever.
   const dropExpiredSessions = () => db.session.deleteMany({ where: { expiresAt: { lt: new Date() } } }).catch(console.error);
-  void dropExpiredSessions();
-  setInterval(dropExpiredSessions, 86_400_000).unref();
+  // Notifications pile up fast: read ones go after a week, everything after a month.
+  const dropOldNotifications = () =>
+    db.notification
+      .deleteMany({ where: { OR: [{ isRead: true, createdAt: { lt: new Date(Date.now() - 7 * 86_400_000) } }, { createdAt: { lt: new Date(Date.now() - 30 * 86_400_000) } }] } })
+      .catch(console.error);
+  const dailyCleanup = () => void Promise.all([dropExpiredSessions(), dropOldNotifications()]);
+  dailyCleanup();
+  setInterval(dailyCleanup, 86_400_000).unref();
 
   httpServer.on('request', (req, res) => {
     // socket.io answers its own polling requests

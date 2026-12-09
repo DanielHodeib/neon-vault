@@ -23,8 +23,6 @@ import { refundHilo, registerHilo } from './hilo';
 import { refundMines, registerMines } from './mines';
 import { registerPlinko } from './plinko';
 import { refundArcade, registerArcade } from './arcade';
-import { refundDuels, registerDuel } from './duel';
-import { registerClanChat } from './clanChat';
 import { registerWatch } from './watch';
 import { refundWheel, registerWheel, startWheel } from './wheel';
 import { empty, handle, type GameSocket } from './socket';
@@ -35,7 +33,7 @@ export function setupRealtime(io: Server) {
   hub.io = io;
   startCrash(io);
   startWheel(io);
-  const handlers = [registerCrash, registerAvia, registerCoinflip, registerSlots, registerMines, registerDice, registerPlinko, registerHilo, registerWheel, registerDm, registerArcade, registerDuel, registerWatch, registerClanChat, registerBlackjack(io), registerPoker(io)];
+  const handlers = [registerCrash, registerAvia, registerCoinflip, registerSlots, registerMines, registerDice, registerPlinko, registerHilo, registerWheel, registerDm, registerArcade, registerWatch, registerBlackjack(io), registerPoker(io)];
 
   // The session cookie is the only source of identity; nothing from the client is trusted.
   io.use(async (socket, next) => {
@@ -78,7 +76,6 @@ export function setupRealtime(io: Server) {
         text,
         role: u.role,
         rank: { tag: rank.tag, color: rank.color },
-        clanTag: u.clanTag,
         color: u.chatColor,
         title: shopItem(u.title)?.name ?? null,
         effect: u.nameEffect,
@@ -121,7 +118,7 @@ export function setupRealtime(io: Server) {
 export async function closeAndRefund() {
   await new Promise<void>((resolve) => (hub.io ? hub.io.close(() => resolve()) : resolve()));
   await settleInflight();
-  for (const refund of [refundCrash, refundCoinflip, refundMines, refundHilo, refundWheel, refundBlackjack, refundPoker, refundArcade, refundDuels]) await refund();
+  for (const refund of [refundCrash, refundCoinflip, refundMines, refundHilo, refundWheel, refundBlackjack, refundPoker, refundArcade]) await refund();
 }
 
 /** Chat command `/tip Name 100`: gives NVC to another player and announces it. */

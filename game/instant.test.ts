@@ -35,7 +35,7 @@ test('loss: only the stake is booked, no payout entry', async () => {
 
 test('push: the stake comes back as a cancelled bet, and the flag is not in the reply', async () => {
   const u = await user();
-  const reply = await m.instant.instantRound(u, 'baccarat', 100, () => ({ payout: 100, refund: true }));
+  const reply = await m.instant.instantRound(u, 'keno', 100, () => ({ payout: 100, refund: true }));
   assert.deepEqual(reply, { payout: 100 });
   assert.equal(await balance(u), 10_000);
   assert.deepEqual(await kinds(u), ['BET:-100', 'CANCEL:100']);

@@ -33,7 +33,7 @@ test('every german data text has an english version (plain names may stay as the
     ...Object.values(THEME_INFO).map((t) => t.name),
     ...TICKET_CATEGORIES,
     ...Object.values(TICKET_STATUS),
-    ...achievements({ bets: 0, biggestWin: 0, level: 1, friends: 0, gamesPlayed: 0, duelWins: 0, marketWins: 0 }).flatMap((a) => [a.title, a.description]),
+    ...achievements({ bets: 0, biggestWin: 0, level: 1, friends: 0, gamesPlayed: 0 }).flatMap((a) => [a.title, a.description]),
     ...Object.values(PLINKO_RISK_LABEL),
   ];
   const missing = texts.filter((t) => !(t in EN) && !/^[A-Za-z0-9 -]+$/.test(t));
@@ -46,7 +46,6 @@ test('translate fills placeholders, falls back to german and matches server patt
   assert.equal(translate('en', 'Gibt es nicht'), 'Gibt es nicht');
   assert.equal(translate('en', 'Du bist jetzt mit Ana befreundet.'), 'You are now friends with Ana.');
   assert.equal(translate('en', '250 NVC auf „Ja“.'), '250 NVC on “Ja”.');
-  assert.equal(translate('en', 'Clan [NV] gegründet.'), 'Clan [NV] founded.');
   assert.equal(translate('en', 'Ace: Raise auf 300'), 'Ace: Raise to 300');
   assert.equal(translate('en', 'Daniel gewinnt 1.200 mit Zwei Paare'), 'Daniel wins 1.200 with Two pair');
 });
@@ -55,7 +54,6 @@ test('message IDs: both languages keep the same {placeholders}, and translate pi
   for (const [id, m] of Object.entries(MESSAGES)) assert.equal(placeholders(m.en), placeholders(m.de), id);
   assert.equal(translate('de', 'err.minBet', { min: 50 }), 'Mindesteinsatz: 50 NVC.');
   assert.equal(translate('en', 'err.minBet', { min: 50 }), 'Minimum bet: 50 NVC.');
-  assert.equal(translate('en', 'err.maxDuels', { max: 3 }), 'At most 3 open duels.');
   assert.equal(translate('en', 'constructor'), 'constructor', 'object prototype names are not IDs');
 });
 

@@ -55,11 +55,9 @@ export function Shell({ user, notifications, maintenance, children }: { user: Us
 
   const community: NavItem[] = [
     { href: '/friends', label: 'Freunde', icon: Users },
-    { href: '/arena', label: 'Arena', icon: Swords },
     { href: '/messages', label: 'Nachrichten', icon: Mail, badge: dmUnread },
     { href: '/tournament', label: 'Turnier', icon: Medal },
     { href: '/leaderboard', label: 'Bestenliste', icon: Trophy },
-    { href: '/clans', label: 'Clans', icon: Shield },
     { href: '/quests', label: 'Quests', icon: Target },
     { href: '/shop', label: 'Shop', icon: ShoppingBag },
   ];

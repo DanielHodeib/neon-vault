@@ -30,8 +30,6 @@ export async function playerStats(userId: string) {
     level: levelOf(user.xp),
     friends,
     gamesPlayed: [...games.entries()].filter(([game, g]) => g.staked > 0 && game in GAME_NAMES).length,
-    duelWins: rows.find((r) => r.game === 'duel' && r.kind === 'WIN')?._count ?? 0,
-    marketWins: rows.find((r) => r.game === 'market' && r.kind === 'WIN')?._count ?? 0,
   };
   return { games, stats };
 }

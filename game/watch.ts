@@ -20,9 +20,7 @@ const ROUND_EVENTS: Record<string, string> = {
   'tower:pick': 'tower',
   'scratch:buy': 'scratch',
   'keno:play': 'keno',
-  'vpoker:draw': 'vpoker',
   'avia:play': 'avia',
-  'baccarat:play': 'baccarat',
 };
 
 export type WatchedRound = { id: string; game: string; bet: number | null; won: number; multiplier: number | null; detail: string; lost: boolean; at: number };
@@ -44,7 +42,6 @@ function describe(game: string, data: Record<string, unknown>, res: Record<strin
   } else if (game === 'dice') detail = `${n(res.roll)?.toFixed(2)} ${data.side === 'under' ? '<' : '>'} ${data.target}`;
   else if (game === 'avia') detail = res.landed ? 'gelandet' : 'ins Wasser';
   else if (game === 'keno') detail = `${res.hits} Treffer`;
-  else if (game === 'baccarat') detail = `${res.playerTotal}:${res.bankerTotal}`;
   else if (game === 'coinflip') detail = res.result === 'heads' ? 'Kopf' : 'Zahl';
   else if (game === 'mines' || game === 'tower') {
     // Single picks only matter when they end the round.

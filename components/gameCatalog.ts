@@ -1,4 +1,4 @@
-import { ArrowUpDown, Bomb, Building2, Cherry, Club, Coins, Crown, Dices, FerrisWheel, Grid3x3, Plane, Rocket, Spade, Sparkles, SquareStack, Triangle, type LucideIcon } from 'lucide-react';
+import { ArrowUpDown, Bomb, Building2, Cherry, Club, Coins, Dices, FerrisWheel, Grid3x3, Plane, Rocket, Spade, Sparkles, Triangle, type LucideIcon } from 'lucide-react';
 
 // Every game once: sidebar, games panel, lobby and phone sheet all read this list.
 export type GameCategory = 'live' | 'tables' | 'solo';
@@ -16,7 +16,6 @@ export const GAME_LIST: GameEntry[] = [
   { slug: 'coinflip', name: 'Coinflip', text: 'Solo oder im Duell', icon: Coins, tint: '#4cc2ff', category: 'live' },
   { slug: 'blackjack', name: 'Blackjack', text: 'Solo oder am Tisch', icon: Spade, tint: '#7aa2ff', category: 'tables' },
   { slug: 'poker', name: 'Poker', text: "Texas Hold'em", icon: Club, tint: '#c084fc', category: 'tables' },
-  { slug: 'baccarat', name: 'Baccarat', text: 'Spieler oder Bank', icon: Crown, tint: '#fda4af', category: 'tables', isNew: true },
   { slug: 'avia', name: 'Avia Masters', text: 'Items sammeln, auf dem Träger landen', icon: Plane, tint: '#3ddc97', category: 'solo', isNew: true },
   { slug: 'slots', name: 'Slots', text: '8 Automaten', icon: Cherry, tint: '#e4c06a', category: 'solo' },
   { slug: 'mines', name: 'Mines', text: 'Felder aufdecken, Bomben meiden', icon: Bomb, tint: '#f87171', category: 'solo' },
@@ -26,7 +25,6 @@ export const GAME_LIST: GameEntry[] = [
   { slug: 'scratch', name: 'Rubbellos', text: 'Freirubbeln, 3 gleiche gewinnen', icon: Sparkles, tint: '#facc15', category: 'solo' },
   { slug: 'tower', name: 'Tower', text: 'Stockwerk für Stockwerk nach oben', icon: Building2, tint: '#818cf8', category: 'solo' },
   { slug: 'keno', name: 'Keno', text: '10 Zahlen tippen, 10 werden gezogen', icon: Grid3x3, tint: '#2dd4bf', category: 'solo' },
-  { slug: 'vpoker', name: 'Video Poker', text: 'Jacks or Better', icon: SquareStack, tint: '#f97316', category: 'solo' },
 ];
 
 export const GAME_BY_SLUG = new Map(GAME_LIST.map((g) => [g.slug, g]));

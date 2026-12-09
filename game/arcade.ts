@@ -1,9 +1,6 @@
 import { z } from 'zod';
 
 import {
-  BACCARAT_PAYS,
-  baccaratTotal,
-  baccaratValue,
   KENO_DRAWN,
   KENO_MAX_PICKS,
   KENO_NUMBERS,
@@ -13,15 +10,11 @@ import {
   TOWER_DOORS,
   TOWER_FLOORS,
   towerMultiplier,
-  VIDEO_POKER_PAYS,
-  type BaccaratSide,
   type TowerRisk,
-  type VideoPokerHand,
 } from '@/lib/arcade';
 import { UserError } from '@/lib/hub';
 import { cancelBet, payout, placeBet } from '@/lib/wallet';
 import { instantRound } from './instant';
-import { newDeck, rankValue, score5 } from './cards';
 import { rand, randInt, shuffle } from './rng';
 import { amount, empty, handle, type Register } from './socket';
 
@@ -46,59 +39,11 @@ export function kenoResult(picks: number[], drawn: number[]) {
   return { hits, multiplier: KENO_PAYS[picks.length]?.[hits] ?? 0 };
 }
 
-// ── Video Poker ─────────────────────────────────────────────────────────────────────────────────
-
-/** Paying hand of five cards (Jacks or Better), or null. */
-export function evaluateVideoPoker(cards: string[]): VideoPokerHand | null {
-  const score = score5(cards);
-  const category = Math.floor(score / 16 ** 5);
-  const top = Math.floor(score / 16 ** 4) % 16; // straight high card, or the value of the biggest group
-  if (category === 8) return top === 14 ? 'royal' : 'straightFlush';
-  const byCategory: Partial<Record<number, VideoPokerHand>> = { 7: 'quads', 6: 'fullHouse', 5: 'flush', 4: 'straight', 3: 'trips', 2: 'twoPair' };
-  if (byCategory[category]) return byCategory[category]!;
-  if (category === 1 && top >= rankValue('J')) return 'jacks';
-  return null;
-}
-const VP_MULT = Object.fromEntries(VIDEO_POKER_PAYS.map((p) => [p.key, p.multiplier])) as Record<VideoPokerHand, number>;
-
-// ── Baccarat (punto banco, third-card rules) ─────────────────────────────────────────────────────
-
-export function baccaratDeal(deck: string[]) {
-  const player = [deck.pop()!, deck.pop()!];
-  const banker = [deck.pop()!, deck.pop()!];
-  const p = baccaratTotal(player);
-  const b = baccaratTotal(banker);
-  if (p < 8 && b < 8) {
-    // Player draws on 0–5. Banker then follows the tableau, depending on the player's third card.
-    let third: number | null = null;
-    if (p <= 5) {
-      const card = deck.pop()!;
-      player.push(card);
-      third = baccaratValue(card);
-    }
-    const bt = baccaratTotal(banker);
-    const bankerDraws =
-      third === null
-        ? bt <= 5
-        : bt <= 2 || (bt === 3 && third !== 8) || (bt === 4 && third >= 2 && third <= 7) || (bt === 5 && third >= 4 && third <= 7) || (bt === 6 && (third === 6 || third === 7));
-    if (bankerDraws) banker.push(deck.pop()!);
-  }
-  const pt = baccaratTotal(player);
-  const btot = baccaratTotal(banker);
-  const winner: BaccaratSide = pt > btot ? 'player' : btot > pt ? 'banker' : 'tie';
-  return { player, banker, playerTotal: pt, bankerTotal: btot, winner };
-}
-
-/** What a bet returns (× stake): its pay on a hit, the stake back for player/banker on a tie, else 0. */
-export const baccaratReturn = (side: BaccaratSide, winner: BaccaratSide) => (side === winner ? BACCARAT_PAYS[side] : winner === 'tie' ? 1 : 0);
-
 // ── State of the games with more than one step ───────────────────────────────────────────────────
 
 // `paid` is false while the stake is still being debited.
 type Tower = { bet: number; risk: TowerRisk; floor: number; traps: number[]; picks: number[]; paid: boolean };
-type Hand = { bet: number; cards: string[]; deck: string[]; paid: boolean };
 const towers = new Map<string, Tower>();
-const hands = new Map<string, Hand>();
 
 const towerView = (t: Tower) => ({ bet: t.bet, risk: t.risk, floor: t.floor, picks: t.picks, multiplier: towerMultiplier(t.risk, t.floor), next: towerMultiplier(t.risk, t.floor + 1) });
 
@@ -129,20 +74,6 @@ export const registerArcade: Register = (_io, socket) => {
         return { drawn, hits, multiplier, payout: Math.floor(amount * multiplier) };
       });
     },
-    { play: true },
-  );
-
-  handle(
-    socket,
-    'baccarat:play',
-    z.object({ amount, side: z.enum(['player', 'banker', 'tie']) }),
-    ({ amount, side }) =>
-      instantRound(user.id, 'baccarat', amount, () => {
-        const hand = baccaratDeal(newDeck(8));
-        const back = baccaratReturn(side, hand.winner);
-        // A push hands the stake back as a cancelled bet, not as a win.
-        return { ...hand, side, multiplier: back, payout: Math.floor(amount * back), refund: back === 1 };
-      }),
     { play: true },
   );
 
@@ -204,50 +135,11 @@ export const registerArcade: Register = (_io, socket) => {
     return towerCashout(t);
   });
 
-  // Video Poker
-  handle(socket, 'vpoker:state', empty, () => {
-    const h = hands.get(user.id);
-    return { hand: h?.paid ? { bet: h.bet, cards: h.cards } : null };
-  });
-
-  handle(
-    socket,
-    'vpoker:deal',
-    z.object({ amount }),
-    async ({ amount }) => {
-      if (hands.has(user.id)) throw new UserError('Zieh zuerst deine offene Hand.');
-      const deck = newDeck();
-      const h: Hand = { bet: amount, cards: deck.splice(0, 5), deck, paid: false };
-      hands.set(user.id, h); // reserve before the await
-      try {
-        await placeBet(user.id, amount, 'vpoker');
-      } catch (err) {
-        hands.delete(user.id);
-        throw err;
-      }
-      h.paid = true;
-      return { cards: h.cards, hand: evaluateVideoPoker(h.cards) };
-    },
-    { play: true },
-  );
-
-  handle(socket, 'vpoker:draw', z.object({ hold: z.array(z.boolean()).length(5) }), async ({ hold }) => {
-    const h = hands.get(user.id);
-    if (!h?.paid) throw new UserError('Keine offene Hand.');
-    hands.delete(user.id); // before the await so it can't pay twice
-    const cards = h.cards.map((c, i) => (hold[i] ? c : h.deck.shift()!));
-    const hand = evaluateVideoPoker(cards);
-    const multiplier = hand ? VP_MULT[hand] : 0;
-    const won = Math.floor(h.bet * multiplier);
-    await payout(user.id, won, 'vpoker');
-    return { cards, hand, multiplier, payout: won };
-  });
 };
 
-/** Shutdown: open towers and undrawn poker hands get their stake back. */
+/** Shutdown: open towers get their stake back. */
 export async function refundArcade() {
-  const open = [...[...towers.entries()].filter(([, t]) => t.paid).map(([u, t]) => [u, t.bet, 'tower'] as const), ...[...hands.entries()].filter(([, h]) => h.paid).map(([u, h]) => [u, h.bet, 'vpoker'] as const)];
+  const open = [...towers.entries()].filter(([, t]) => t.paid);
   towers.clear();
-  hands.clear();
-  for (const [userId, bet, game] of open) await cancelBet(userId, bet, game).catch(console.error);
+  for (const [userId, t] of open) await cancelBet(userId, t.bet, 'tower').catch(console.error);
 }

@@ -12,12 +12,10 @@ type Item = { key: string; label: string; hint: string; href: string; icon: Luci
 
 const PAGES: Omit<Item, 'key'>[] = [
   { label: 'Lobby', hint: 'Seite', href: '/', icon: House },
-  { label: 'Arena', hint: 'Duelle & Wetten', href: '/arena', icon: Swords },
   { label: 'Freunde', hint: 'Seite', href: '/friends', icon: Users },
   { label: 'Nachrichten', hint: 'Seite', href: '/messages', icon: Mail },
   { label: 'Turnier', hint: 'Seite', href: '/tournament', icon: Medal },
   { label: 'Bestenliste', hint: 'Seite', href: '/leaderboard', icon: Trophy },
-  { label: 'Clans', hint: 'Seite', href: '/clans', icon: Shield },
   { label: 'Quests', hint: 'Seite', href: '/quests', icon: Target },
   { label: 'Shop', hint: 'Seite', href: '/shop', icon: ShoppingBag },
   { label: 'Statistik', hint: 'Seite', href: '/stats', icon: ChartColumn },

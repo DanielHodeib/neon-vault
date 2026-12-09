@@ -16,7 +16,7 @@ after(() => m.hub.db.$disconnect());
 
 const user = async (balance: number) => {
   const u = await m.hub.db.user.create({ data: { username: `s${n++}`, passwordHash: 'x', balance } });
-  return { id: u.id, clanId: null as string | null };
+  return { id: u.id };
 };
 const row = (id: string) => m.hub.db.user.findUniqueOrThrow({ where: { id } });
 const item = (slot: string) => m.catalog.SHOP_ITEMS.find((i) => i.slot === slot)!;

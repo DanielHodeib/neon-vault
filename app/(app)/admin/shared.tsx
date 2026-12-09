@@ -79,4 +79,3 @@ export const findUsers = (q: string) => db.user.findMany({ where: q ? { username
 
 // ---------- tabs ----------
 
-export const isPast = (d: Date) => d.getTime() < Date.now();

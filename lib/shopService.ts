@@ -1,5 +1,3 @@
-import { clanLevelOf } from './clanStats';
-import { shopPrice } from './clans';
 import { db, UserError } from './hub';
 import { SHOP_SLOTS, shopItem, type ShopSlot } from './shop';
 import { applyLedger } from './wallet';
@@ -7,8 +5,8 @@ import { applyLedger } from './wallet';
 // Shop rules without Next.js (cookies, refresh): app/actions/shop.ts wraps these, the tests call them directly.
 // Item ids arrive from the browser (bound arguments), so each one is checked against the catalog.
 
-/** Buys and equips an item for the clan-discounted price; returns its name. */
-export async function buyItem(user: { id: string; clanId: string | null }, id: string) {
+/** Buys and equips an item; returns its name. */
+export async function buyItem(user: { id: string }, id: string) {
   const item = shopItem(id);
   if (!item) throw new UserError('Unbekannter Artikel.');
   // The purchase row first: its primary key stops a double click from paying twice.
@@ -18,7 +16,7 @@ export async function buyItem(user: { id: string; clanId: string | null }, id: s
     throw new UserError('Das hast du schon.');
   }
   try {
-    await applyLedger([{ userId: user.id, amount: -shopPrice(item.price, (await clanLevelOf(user.clanId)).level), kind: 'SHOP', note: item.name }]);
+    await applyLedger([{ userId: user.id, amount: -item.price, kind: 'SHOP', note: item.name }]);
   } catch (err) {
     await db.shopPurchase.delete({ where: { userId_item: { userId: user.id, item: item.id } } });
     throw err;

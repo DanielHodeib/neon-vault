@@ -1,7 +1,7 @@
 import { cancelBet, payout, placeBet } from '@/lib/wallet';
 
 /**
- * One-shot round (Dice, Plinko, Keno, Avia, Scratch, Baccarat): stake in, outcome, payout out.
+ * One-shot round (Dice, Plinko, Keno, Avia, Scratch): stake in, outcome, payout out.
  * `decide` is pure and returns the reply plus `payout`; `refund: true` hands the stake back as a cancelled bet (a push).
  * Should `decide` throw after the stake was taken, the stake goes back instead of being lost.
  */

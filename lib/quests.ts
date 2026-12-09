@@ -12,7 +12,7 @@ type Metric =
 type Def = { key: string; title: string; description: string; target: number; reward: number; metric: Metric };
 export type Quest = Def & { weekly: boolean };
 
-const ARCADE = ['keno', 'tower', 'baccarat', 'scratch', 'vpoker'];
+const ARCADE = ['keno', 'tower', 'scratch'];
 const d = (key: string, title: string, description: string, target: number, reward: number, metric: Metric): Def => ({ key, title, description, target, reward, metric });
 
 // Each period shows a few quests out of its pool; the choice rotates (see pick()).
@@ -23,7 +23,7 @@ export const DAILY_POOL: Def[] = [
   d('d_wins_8', 'Siegesserie', 'Gewinne 8 Runden (ab 100 NVC).', 8, 5_500, { m: 'wins' }),
   d('d_slots_30', 'Slots-Grinder', '30 Slots-Spins ab 100 NVC.', 30, 4_000, { m: 'bets', games: ['slots'] }),
   d('d_slots_wins_3', 'Walzen-Glück', 'Gewinne 3 Slots-Runden.', 3, 3_500, { m: 'wins', games: ['slots'] }),
-  d('d_arcade_12', 'Neugierig', '12 Runden in Keno, Tower, Baccarat, Rubbellos oder Video Poker.', 12, 4_000, { m: 'bets', games: ARCADE }),
+  d('d_arcade_12', 'Neugierig', '12 Runden in Keno, Tower oder Rubbellos.', 12, 4_000, { m: 'bets', games: ARCADE }),
   d('d_crash_5', 'Raketenstart', '5 Einsätze beim Crash.', 5, 3_000, { m: 'bets', games: ['crash'] }),
   d('d_avia_5', 'Raketenstart', '5 Einsätze bei Avia Masters.', 5, 3_000, { m: 'bets', games: ['avia'] }),
   d('d_crash_wins_2', 'Rechtzeitig raus', 'Steig 2× beim Crash aus und gewinne.', 2, 3_500, { m: 'wins', games: ['crash'] }),
@@ -48,11 +48,9 @@ export const WEEKLY_POOL: Def[] = [
   d('w_wins_70', 'Unaufhaltsam', 'Gewinne 70 Runden (ab 100 NVC).', 70, 50_000, { m: 'wins' }),
   d('w_slots_180', 'Mega-Reeler', '180 Slots-Spins ab 100 NVC.', 180, 40_000, { m: 'bets', games: ['slots'] }),
   d('w_slots_wins_25', 'Jackpot-Jäger', 'Gewinne 25 Slots-Runden.', 25, 35_000, { m: 'wins', games: ['slots'] }),
-  d('w_duels_3', 'Duellmeister', 'Gewinne 3 Duelle in der Arena.', 3, 40_000, { m: 'wins', games: ['duel'] }),
-  d('w_markets_3', 'Wettprofi', 'Setze auf 3 Arena-Wetten.', 3, 30_000, { m: 'bets', games: ['market'] }),
   d('w_crash_wins_15', 'Crash-Profi', 'Gewinne 15 Runden beim Crash.', 15, 35_000, { m: 'wins', games: ['crash'] }),
   d('w_avia_wins_15', 'Flugprofi', 'Gewinne 15 Runden bei Avia Masters.', 15, 35_000, { m: 'wins', games: ['avia'] }),
-  d('w_arcade_80', 'Arcade-Fan', '80 Arcade-Runden (Keno, Tower, Baccarat, Rubbellos, Video Poker).', 80, 40_000, { m: 'bets', games: ARCADE }),
+  d('w_arcade_80', 'Arcade-Fan', '80 Arcade-Runden (Keno, Tower, Rubbellos).', 80, 40_000, { m: 'bets', games: ARCADE }),
   d('w_volume_200k', 'Großeinsatz', 'Setze insgesamt 200.000 NVC ein.', 200_000, 35_000, { m: 'volume' }),
   d('w_volume_500k', 'Wal', 'Setze insgesamt 500.000 NVC ein.', 500_000, 55_000, { m: 'volume' }),
   d('w_maxwin_20k', 'Der große Wurf', 'Ein einzelner Gewinn von mindestens 20.000 NVC.', 20_000, 45_000, { m: 'maxwin' }),
@@ -113,8 +111,8 @@ function progressOf(metric: Metric, rows: Row[], since: Date) {
     case 'bets':
       return Math.max(0, mine.filter((r) => inGames(r) && bets(r)).length - mine.filter((r) => inGames(r) && back(r)).length);
     case 'wins':
-      // Duels and market wins are paid in any size; for everything else the payout has to be a real one.
-      return mine.filter((r) => r.kind === 'WIN' && inGames(r) && (r.game === 'duel' || r.amount >= BigInt(QUEST_MIN_STAKE))).length;
+      // The payout has to be a real one.
+      return mine.filter((r) => r.kind === 'WIN' && inGames(r) && r.amount >= BigInt(QUEST_MIN_STAKE)).length;
     case 'volume':
       return Math.max(0, mine.filter(bets).reduce((s, r) => s - Number(r.amount), 0) - mine.filter(back).reduce((s, r) => s + Number(r.amount), 0));
     case 'maxwin':

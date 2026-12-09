@@ -5,8 +5,6 @@ export const MESSAGES = {
   'err.amountMin': { de: 'Ungültiger Betrag (min. {min}).', en: 'Invalid amount (min. {min}).' },
   'err.minBet': { de: 'Mindesteinsatz: {min} NVC.', en: 'Minimum bet: {min} NVC.' },
   'err.dailyLimit': { de: 'Dein Tageslimit ist erreicht – heute noch {left} NVC möglich.', en: 'Your daily limit is reached – {left} NVC left today.' },
-  'err.maxMarkets': { de: 'Maximal {max} offene Wetten.', en: 'At most {max} open bets.' },
-  'err.maxDuels': { de: 'Maximal {max} offene Duelle.', en: 'At most {max} open duels.' },
   'err.maxLobbies': { de: 'Maximal {max} offene Lobbys.', en: 'At most {max} open lobbies.' },
   'err.raiseMin': { de: 'Raise mindestens auf {to}.', en: 'Raise to at least {to}.' },
   'err.banPermanent': { de: 'Gesperrt dauerhaft.', en: 'Banned permanently.' },

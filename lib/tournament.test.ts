@@ -13,5 +13,5 @@ test('tournament category rotates week by week', () => {
   const w5 = new Date(w4.getTime() + 7 * 86_400_000);
   assert.equal(new Set([kindOf(w1), kindOf(w2), kindOf(w3), kindOf(w4)]).size, 4);
   assert.equal(kindOf(w5), kindOf(w1));
-  assert.equal(kindOf(w1), 'profit'); // the week the arena category arrived kept its category
+  assert.equal(kindOf(w1), 'profit'); // the week the cycle grew to four kept its category
 });

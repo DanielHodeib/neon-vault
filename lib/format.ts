@@ -27,8 +27,6 @@ export const GAME_NAMES: Record<string, string> = {
   scratch: 'Rubbellos',
   tower: 'Tower',
   keno: 'Keno',
-  vpoker: 'Video Poker',
-  baccarat: 'Baccarat',
 };
 
 /** Ledger games that are not on the play page (stats and history still name them). */

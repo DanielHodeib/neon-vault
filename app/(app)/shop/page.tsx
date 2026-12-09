@@ -5,8 +5,6 @@ import { FormButton } from '@/components/FormButton';
 import { Avatar, PageHeader, Section } from '@/components/ui';
 import { requireUser } from '@/lib/auth';
 import { coins } from '@/lib/format';
-import { clanLevelOf } from '@/lib/clanStats';
-import { shopPrice } from '@/lib/clans';
 import { db } from '@/lib/hub';
 import { SHOP_ITEMS, SHOP_SLOTS, SLOT_LABEL, type ShopSlot } from '@/lib/shop';
 import { getT } from '@/lib/i18nServer';
@@ -22,7 +20,6 @@ export default async function ShopPage({ searchParams }: PageProps<'/shop'>) {
   const slot: ShopSlot = SHOP_SLOTS.find((s) => s === wanted) ?? 'frame';
   const owned = new Set((await db.shopPurchase.findMany({ where: { userId: user.id }, select: { item: true } })).map((p) => p.item));
   const balance = Number(user.balance);
-  const clanLevel = user.clanId ? (await clanLevelOf(user.clanId)).level : 1;
 
   return (
     <>
@@ -43,7 +40,7 @@ export default async function ShopPage({ searchParams }: PageProps<'/shop'>) {
           <Section key={slot} title={t(SLOT_LABEL[slot])} action={user[slot] && <FormButton action={equipItem.bind(null, slot, null)} className="btn-ghost h-8 text-xs">Ablegen</FormButton>}>
             <ul className="stagger grid gap-px bg-line sm:grid-cols-2">
               {SHOP_ITEMS.filter((i) => i.slot === slot).sort((a, b) => a.price - b.price).map((item) => {
-                const price = shopPrice(item.price, clanLevel);
+                const price = item.price;
                 const has = owned.has(item.id);
                 const worn = user[slot] === item.id;
                 return (

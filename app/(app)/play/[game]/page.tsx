@@ -12,10 +12,8 @@ import { Poker } from '@/components/games/Poker';
 import { Slots } from '@/components/games/Slots';
 import { Wheel } from '@/components/games/Wheel';
 import { Keno } from '@/components/games/Keno';
-import { Baccarat } from '@/components/games/Baccarat';
 import { Scratch } from '@/components/games/Scratch';
 import { Tower } from '@/components/games/Tower';
-import { VideoPoker } from '@/components/games/VideoPoker';
 
 const GAMES = {
   crash: <Crash />,
@@ -32,8 +30,6 @@ const GAMES = {
   scratch: <Scratch />,
   tower: <Tower />,
   keno: <Keno />,
-  vpoker: <VideoPoker />,
-  baccarat: <Baccarat />,
 };
 
 export default async function PlayPage({ params }: PageProps<'/play/[game]'>) {

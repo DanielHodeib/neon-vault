@@ -84,19 +84,6 @@ test('tower', async () => {
   await expect(main().getByText(/Stockwerk 2 von 8|In die Falle getappt/)).toBeVisible();
 });
 
-test('video poker', async () => {
-  await go(page, '/play/vpoker');
-  await button('Geben').click();
-  await button(/^Ziehen/).click();
-  await expect(main().getByText(/Nichts dabei|NVC/).first()).toBeVisible();
-});
-
-test('baccarat', async () => {
-  await go(page, '/play/baccarat');
-  await button('Geben').click();
-  await expect(main().getByText(/gewinnt|Unentschieden/).first()).toBeVisible();
-});
-
 test('mines', async () => {
   await go(page, '/play/mines');
   await button('Start').click();
