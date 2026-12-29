@@ -35,3 +35,6 @@ npm-debug.log*
 /graphify-out/
 /dist/
 /.next-prod/
+
+# ICM step results, local only (the repo is public)
+/steps/*/output/
