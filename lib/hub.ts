@@ -61,7 +61,8 @@ type Hub = {
 const g = globalThis as unknown as { __neonHub?: Hub };
 
 export const hub: Hub = (g.__neonHub ??= {
-  db: new PrismaClient(),
+  // One SQLite connection: bookings queue up. Waiting longer beats a payout lost to Prisma's 2 s / 5 s defaults.
+  db: new PrismaClient({ transactionOptions: { maxWait: 15_000, timeout: 15_000 } }),
   io: null,
   event: null,
   maintenance: { on: false, endsAt: null },

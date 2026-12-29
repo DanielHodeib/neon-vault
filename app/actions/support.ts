@@ -8,6 +8,7 @@ import { z } from 'zod';
 import { parse, rateLimit, run, type ActionState } from '@/lib/action';
 import { requireRole, requireUser } from '@/lib/auth';
 import { db, emitToUser } from '@/lib/hub';
+import { atLeast } from '@/lib/roles';
 import { TICKET_CATEGORIES as CATEGORIES } from '@/lib/format';
 import * as tickets from '@/lib/ticketService';
 
@@ -22,6 +23,7 @@ export async function createTicket(_: ActionState, form: FormData) {
   const result = await run(async () => {
     const user = await requireUser();
     const { subject, category, message } = parse(ticketSchema, form);
+    await rateLimit('ticket', 5, 60 * 60_000, user.id);
     const ticket = await db.ticket.create({
       data: { userId: user.id, subject, category, messages: { create: { senderId: user.id, content: message } } },
     });
@@ -57,6 +59,7 @@ export async function replyTicket(_: ActionState, form: FormData) {
   return run(async () => {
     const user = await requireUser();
     const { ticketId, content } = parse(z.object({ ticketId: z.string(), content: z.string().trim().min(1).max(2000) }), form);
+    if (!atLeast(user.role, 'SUPPORT')) await rateLimit('ticket-reply', 20, 10 * 60_000, user.id);
     await tickets.replyTicket(user, ticketId, content);
     refresh();
     return 'Gesendet.';

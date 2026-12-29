@@ -8,8 +8,9 @@ import { currentMood, db, hub, isMuted, notify, UserError, type ChatMessage } fr
 import { displayRank } from '@/lib/ranks';
 import { shopItem } from '@/lib/shop';
 import { atLeast } from '@/lib/roles';
+import { createLimiter } from '@/lib/limiter';
 import { applyLedger, assertAmount, settleInflight } from '@/lib/wallet';
-import { readCookie, SESSION_COOKIE, userFromToken } from '@/lib/session';
+import { readCookie, SESSION_COOKIE, sessionRoom, userFromToken } from '@/lib/session';
 import { refundBlackjack, registerBlackjack } from './blackjack';
 import { refundCoinflip, registerCoinflip } from './coinflip';
 import { registerAvia } from './avia';
@@ -26,6 +27,8 @@ import { registerWatch } from './watch';
 import { refundRoulette, registerRoulette, startRoulette } from './roulette';
 import { refundWheel, registerWheel, startWheel } from './wheel';
 import { empty, handle, type GameSocket } from './socket';
+
+const tipLimiter = createLimiter(20, 10 * 60_000); // same budget as sending money on the friends page
 
 const onlineList = () => [...hub.online.values()].map(({ id, username, activity }) => ({ id, username, activity }));
 
@@ -48,6 +51,8 @@ export function setupRealtime(io: Server) {
     const socket = raw as GameSocket;
     const { user } = socket.data;
     void socket.join(`user:${user.id}`);
+    // Logout cuts exactly the sockets of that session (the handshake above has verified the cookie).
+    void socket.join(sessionRoom(readCookie(socket.handshake.headers.cookie, SESSION_COOKIE)!));
     if (atLeast(user.role, 'SUPPORT')) void socket.join('staff');
 
     const entry = hub.online.get(user.id) ?? { id: user.id, username: user.username, activity: 'Lobby', sockets: 0 };
@@ -128,6 +133,7 @@ async function tip(fromId: string, fromName: string, text: string) {
   const amount = Number(raw);
   if (!name || !raw) throw new UserError('So geht’s: /tip Name Betrag');
   assertAmount(amount);
+  if (!tipLimiter.hit(fromId)) throw new UserError('Zu viele Versuche – bitte kurz warten.');
   const to = await db.user.findUnique({ where: { username: name.replace(/^@/, '') }, select: { id: true, username: true } });
   if (!to) throw new UserError('Spieler nicht gefunden.');
   if (to.id === fromId) throw new UserError('Du kannst dir nicht selbst Trinkgeld geben.');

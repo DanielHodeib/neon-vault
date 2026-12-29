@@ -67,7 +67,6 @@ export async function deleteFxAsset(id: string) {
   });
 }
 
-/** Plays an uploaded sound or shows an uploaded image – for everyone (`userId` null) or one player. */
 /** Plays an uploaded sound, an uploaded image, or both together, for everyone or one player. */
 export async function playFx(soundId: string | null, imageId: string | null, style: string, userId: string | null) {
   return run(async () => {

@@ -1,6 +1,6 @@
 import { createHash, randomBytes } from 'node:crypto';
 
-import { db } from './hub';
+import { db, hub, UserError } from './hub';
 
 // Framework-free session logic, shared by Next (lib/auth.ts) and the socket server.
 // __Host- binds the cookie to this exact host over HTTPS; plain http (local dev) can't use the prefix.
@@ -16,6 +16,29 @@ export async function newSession(userId: string) {
   return { token, expiresAt };
 }
 
+/** Names are unique regardless of case ("Daniel" blocks "daniel"); login stays exact. */
+export async function createAccount(username: string, passwordHash: string) {
+  // Check and insert in one transaction, so two sign-ups at once can't both pass.
+  return db
+    .$transaction(async (tx) => {
+      const taken = await tx.$queryRaw<unknown[]>`SELECT 1 FROM "User" WHERE lower("username") = lower(${username}) LIMIT 1`;
+      if (taken.length) throw new UserError('Benutzername ist vergeben.');
+      return tx.user.create({ data: { username, passwordHash } });
+    })
+    .catch((err: { code?: string }) => {
+      if (err.code === 'P2002') throw new UserError('Benutzername ist vergeben.');
+      throw err;
+    });
+}
+
+export const sessionRoom = (token: string) => `session:${hashToken(token)}`;
+
+/** Ends one session and cuts its open sockets; other devices of the user stay connected. */
+export async function dropSession(token: string) {
+  await db.session.deleteMany({ where: { id: hashToken(token) } });
+  hub.io?.in(sessionRoom(token)).disconnectSockets(true);
+}
+
 export const isBanned = (u: { bannedUntil: Date | null }) => !!u.bannedUntil && u.bannedUntil.getTime() > Date.now();
 
 /** The logged-in, non-banned user for a cookie token, or null. */
@@ -28,5 +51,10 @@ export async function userFromToken(token: string | undefined) {
 
 export function readCookie(header: string | undefined, name: string) {
   const match = header?.split(/;\s*/).find((c) => c.startsWith(`${name}=`));
-  return match ? decodeURIComponent(match.slice(name.length + 1)) : undefined;
+  if (!match) return undefined;
+  try {
+    return decodeURIComponent(match.slice(name.length + 1));
+  } catch {
+    return undefined; // broken % sequence
+  }
 }

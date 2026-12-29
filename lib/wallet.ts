@@ -14,6 +14,7 @@ export type Entry = {
   game?: string;
   note?: string;
   counterpartyId?: string;
+  xp?: number; // extra XP booked with this entry (daily spin), so level rewards are paid for it too
 };
 
 export const MAX_AMOUNT = 1_000_000_000_000;
@@ -56,11 +57,11 @@ async function book(entries: Entry[]) {
   const xpGained = new Map<string, number>();
   const levelUps: { userId: string; level: number; reward: number }[] = [];
   const balances = await db.$transaction(async (tx) => {
-    for (const e of entries) {
+    for (const { xp: extraXp = 0, ...e } of entries) {
       if (!Number.isSafeInteger(e.amount)) throw new Error(`non-integer ledger amount ${e.amount}`);
       const amount = BigInt(e.amount);
       // Happy Hour: at most 1 XP per 10 NVC won, so 1-NVC wins can't farm the bonus either.
-      const xp = e.kind === 'BET' ? betXp(-amount) : e.kind === 'CANCEL' ? -betXp(amount) : e.kind === 'WIN' ? Math.min(happyHourXp, Number(amount / 10n)) : 0;
+      const xp = extraXp + (e.kind === 'BET' ? betXp(-amount) : e.kind === 'CANCEL' ? -betXp(amount) : e.kind === 'WIN' ? Math.min(happyHourXp, Number(amount / 10n)) : 0);
       if (amount < 0n && (e.kind === 'BET' || e.kind === 'BUYIN')) await checkLimit(tx, e.userId, -amount);
       xpGained.set(e.userId, (xpGained.get(e.userId) ?? 0) + xp);
       const { count } = await tx.user.updateMany({

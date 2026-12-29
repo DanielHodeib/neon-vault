@@ -68,6 +68,7 @@ export function registerBlackjack(io: Server): Register {
     t.seats = t.seats.filter((s) => !s.userId || tableOf.get(s.userId) === t.id); // drop players who left
     for (const s of t.seats) Object.assign(s, { bet: 0, hands: [], insurance: 0, net: null });
     clearTimeout(t.timer);
+    if (!seated(t).length) return void tables.delete(t.id);
     emit(t);
   };
 
@@ -152,6 +153,8 @@ export function registerBlackjack(io: Server): Register {
     if (t.phase !== 'playing' || t.turn?.seat !== seatIndex) throw new UserError('Du bist nicht dran.');
     const seat = t.seats[seatIndex];
     const hand = seat.hands[t.turn.hand];
+    // While a double or split is being paid for, only standing (also the turn timer) still counts.
+    if (seat.pending && action !== 'stand') throw new UserError('Einen Moment …');
     const firstMove = hand.cards.length === 2;
 
     if (action === 'double' || action === 'split') {
@@ -159,8 +162,17 @@ export function registerBlackjack(io: Server): Register {
       if (action === 'split' && (seat.hands.length > 1 || Math.min(rankValue(hand.cards[0]), 10) !== Math.min(rankValue(hand.cards[1]), 10))) {
         throw new UserError('Split nur mit zwei gleichwertigen Karten.');
       }
-      if (seat.userId) await placeBet(seat.userId, hand.bet, 'blackjack');
-      if (t.turn?.seat !== seatIndex) return; // timed out while the bet was being placed
+      if (seat.userId) {
+        const stake = hand.bet;
+        seat.pending = true;
+        try {
+          await placeBet(seat.userId, stake, 'blackjack');
+        } finally {
+          seat.pending = false;
+        }
+        // Timed out, stood or left while the stake was being debited: hand it back.
+        if (t.turn?.seat !== seatIndex || seat.hands[t.turn.hand] !== hand || hand.done) return cancelBet(seat.userId, stake, 'blackjack');
+      }
     }
 
     if (action === 'split') {
@@ -191,10 +203,13 @@ export function registerBlackjack(io: Server): Register {
         if (seat.bet && !seat.pending) void cancelBet(userId, seat.bet, 'blackjack').catch(console.error);
       }
     }
-    if (!seated(t).length) {
+    // A dealt round is always played out and settled, even if everybody has left; resetRound then drops the table.
+    const roundOpen = t.phase === 'playing' || t.phase === 'insurance';
+    if (!roundOpen && !seated(t).length) {
       clearTimeout(t.timer);
       tables.delete(t.id);
-    } else emit(t);
+    } else if (seat && t.turn && t.seats[t.turn.seat] === seat) nextTurn(t);
+    else emit(t);
   };
 
   const join = (socket: Parameters<Register>[1], t: Table) => {

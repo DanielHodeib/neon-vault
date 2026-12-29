@@ -36,14 +36,13 @@ function describe(game: string, data: Record<string, unknown>, res: Record<strin
   if (game === 'slots') {
     const grid = (res.steps as { grid: string[][] }[] | undefined)?.[0]?.grid;
     detail = grid ? grid.map((col) => col[Math.floor(col.length / 2)]).join('') : '';
-  } else if (game === 'dice') detail = `${n(res.roll)?.toFixed(2)} ${data.side === 'under' ? '<' : '>'} ${data.target}`;
-  else if (game === 'avia') detail = res.landed ? 'gelandet' : 'ins Wasser';
+  } else if (game === 'avia') detail = res.landed ? 'gelandet' : 'ins Wasser';
   else if (game === 'keno') detail = `${res.hits} Treffer`;
   else if (game === 'coinflip') detail = res.result === 'heads' ? 'Kopf' : 'Zahl';
-  else if (game === 'mines' || game === 'tower') {
+  else if (game === 'mines') {
     // Single picks only matter when they end the round.
-    if (res.bomb === false || res.trap === false) return res.done ? { game, bet, won, multiplier, detail: 'ganz oben!', lost: false } : null;
-    detail = res.bomb || res.trap ? '💥' : '';
+    if (res.bomb === false) return res.done ? { game, bet, won, multiplier, detail: 'ganz oben!', lost: false } : null;
+    detail = res.bomb ? '💥' : '';
   } else if (game === 'hilo') {
     if (res.win === true) return null; // still climbing
     detail = typeof res.card === 'string' ? res.card : '';

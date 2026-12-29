@@ -210,8 +210,8 @@ export function registerPoker(io: Server): Register {
 
     if (!t.seats.some((s) => s.userId && !s.away)) {
       clearTimeout(t.timer);
+      tables.delete(t.id); // before any await, so nobody can sit down at a closing table
       for (const s of t.seats.filter((x) => x.userId)) await cashOut(t, s);
-      tables.delete(t.id);
     } else void emit(t);
   };
 
@@ -228,6 +228,12 @@ export function registerPoker(io: Server): Register {
         if (t.seats.length >= MAX_SEATS) throw new UserError('Tisch ist voll.');
         assertAmount(buyIn, BIG_BLIND * 10);
         await applyLedger([{ userId: user.id, amount: -buyIn, kind: 'BUYIN', game: 'poker' }]);
+        // The table may have closed or filled up while the buy-in was being debited.
+        const open = tables.get(t.id) === t;
+        if (!open || t.seats.length >= MAX_SEATS) {
+          await applyLedger([{ userId: user.id, amount: buyIn, kind: 'CASHOUT', game: 'poker' }]);
+          throw new UserError(open ? 'Tisch ist voll.' : 'Tisch nicht gefunden.');
+        }
         t.seats.push({ userId: user.id, name: user.username, stack: buyIn, cards: [], bet: 0, total: 0, folded: true, allIn: false, acted: false, away: false, lastAction: '' });
         tableOf.set(user.id, t.id);
       } finally {
@@ -255,7 +261,10 @@ export function registerPoker(io: Server): Register {
           t.seats.push({ userId: null, name: BOT_NAMES[i], stack: BOT_STACK, cards: [], bet: 0, total: 0, folded: true, allIn: false, acted: false, away: false, lastAction: '' });
         }
         tables.set(t.id, t);
-        return sit(t, buyIn);
+        return sit(t, buyIn).catch((err) => {
+          if (!t.seats.some((s) => s.userId)) tables.delete(t.id); // no orphan table with only bots
+          throw err;
+        });
       },
       { play: true },
     );

@@ -7,7 +7,7 @@ import { parse, passwordSchema, rateLimit, run, usernameSchema, type ActionState
 import { endSession, startSession } from '@/lib/auth';
 import { db, notify, UserError } from '@/lib/hub';
 import { fakeVerify, hashPassword, verifyPassword } from '@/lib/password';
-import { isBanned } from '@/lib/session';
+import { createAccount, isBanned } from '@/lib/session';
 import { applyLedger } from '@/lib/wallet';
 
 const INVITE_BONUS = 2_500;
@@ -21,14 +21,7 @@ export async function register(_: ActionState, form: FormData) {
       form,
     );
     if (password !== confirm) throw new UserError('Passwörter stimmen nicht überein.');
-    if (await db.user.findUnique({ where: { username } })) throw new UserError('Benutzername ist vergeben.');
-    const user = await db.user
-      .create({ data: { username, passwordHash: await hashPassword(password) } })
-      .catch((err: { code?: string }) => {
-        // Two sign-ups with the same name at once: the unique index catches the second one.
-        if (err.code === 'P2002') throw new UserError('Benutzername ist vergeben.');
-        throw err;
-      });
+    const user = await createAccount(username, await hashPassword(password));
     const inviter = ref ? await db.user.findUnique({ where: { username: ref }, select: { id: true } }) : null;
     if (inviter) {
       // Invite bonus for both (a few per inviter and day), and they start out as friends.

@@ -42,10 +42,9 @@ export async function spinDaily(userId: string) {
   const index = pickSegment();
   const reward = Math.round(DAILY_SEGMENTS[index].value * multiplier);
   // A failed payout must not eat today's spin.
-  await applyLedger([{ userId, amount: reward, kind: 'FAUCET', note: `Daily Spin · Tag ${streak}` }]).catch(async (err) => {
+  await applyLedger([{ userId, amount: reward, kind: 'FAUCET', note: `Daily Spin · Tag ${streak}`, xp: XP_PER_SPIN }]).catch(async (err) => {
     await db.questClaim.delete({ where: { userId_questKey_periodStart: { userId, questKey: KEY, periodStart: claimed.periodStart } } }).catch(() => {});
     throw err;
   });
-  await db.user.update({ where: { id: userId }, data: { xp: { increment: XP_PER_SPIN } } });
   return { index, reward, streak, multiplier };
 }

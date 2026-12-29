@@ -1,5 +1,6 @@
 import { systemMessage } from './events';
 import { db, notify } from './hub';
+import { QUEST_MIN_STAKE } from './quests';
 import { applyLedger, startOfWeek } from './wallet';
 
 // Weekly tournament, derived from the ledger like quests: nothing to count or reset.
@@ -12,7 +13,7 @@ export const TOURNAMENT_KINDS = {
   profit: { label: 'Gewinner der Woche', description: 'Höchster Netto-Gewinn über alle Spiele.', unit: 'NVC Gewinn' },
   volume: { label: 'High-Roller-Woche', description: 'Wer setzt insgesamt am meisten ein?', unit: 'NVC eingesetzt' },
   wins: { label: 'Treffer-Jagd', description: `Die meisten Gewinne ab ${WIN_MIN} NVC.`, unit: 'Gewinne' },
-  rounds: { label: 'Dauerbrenner-Woche', description: 'Die meisten gespielten Runden.', unit: 'Runden' },
+  rounds: { label: 'Dauerbrenner-Woche', description: 'Die meisten gespielten Runden (Einsatz ab 100 NVC).', unit: 'Runden' },
 } as const;
 export type TournamentKind = keyof typeof TOURNAMENT_KINDS;
 
@@ -30,9 +31,14 @@ export async function standings(weekStart: Date, take = 10) {
   const kind = kindOf(weekStart);
   let scores: { userId: string; score: number }[];
   if (kind === 'wins' || kind === 'rounds') {
-    const where = kind === 'wins' ? { kind: 'WIN', amount: { gte: WIN_MIN } } : { kind: 'BET' };
-    const rows = await db.ledgerEntry.groupBy({ by: ['userId'], where: { createdAt: range, ...where }, _count: { _all: true } });
-    scores = rows.map((r) => ({ userId: r.userId, score: r._count._all }));
+    const count = (entry: string, amount: { gte?: number; lte?: number }) =>
+      db.ledgerEntry.groupBy({ by: ['userId'], where: { createdAt: range, kind: entry, amount }, _count: { _all: true } });
+    // Rounds: tiny stakes don't count, and a stake handed back unplayed is taken off again.
+    // shortcut: one CANCEL counts as one round, even if a refund bundled several bets; link CANCEL to BET if that gets abused.
+    const rows = kind === 'wins' ? await count('WIN', { gte: WIN_MIN }) : await count('BET', { lte: -QUEST_MIN_STAKE });
+    const cancelled = kind === 'rounds' ? await count('CANCEL', { gte: QUEST_MIN_STAKE }) : [];
+    const back = new Map(cancelled.map((c) => [c.userId, c._count._all]));
+    scores = rows.map((r) => ({ userId: r.userId, score: r._count._all - (back.get(r.userId) ?? 0) }));
   } else {
     const kinds = kind === 'profit' ? ['BET', 'WIN', 'CANCEL', 'REFUND', 'BUYIN', 'CASHOUT'] : ['BET', 'CANCEL'];
     const rows = await db.ledgerEntry.groupBy({ by: ['userId'], where: { createdAt: range, kind: { in: kinds } }, _sum: { amount: true } });

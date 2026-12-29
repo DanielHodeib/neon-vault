@@ -40,6 +40,16 @@ export function rouletteMultiplier(bet: { type: string; value?: number }, n: num
 
 type Player = { username: string; bets: RouletteBet[] };
 
+/** Adds bets to a player's slip, one entry per field, so repeated clicks can't grow the broadcast state. */
+export function addBets(slip: RouletteBet[], bets: RouletteBet[]) {
+  const field = (b: RouletteBet) => `${b.type}:${'value' in b ? b.value : ''}`;
+  for (const bet of bets) {
+    const same = slip.find((b) => field(b) === field(bet));
+    if (same) same.amount += bet.amount;
+    else slip.push({ ...bet });
+  }
+}
+
 const table = {
   phase: 'betting' as 'betting' | 'spinning' | 'result',
   endsAt: 0,
@@ -108,7 +118,7 @@ export const registerRoulette: Register = (io, socket) => {
         throw new UserError('Einsätze sind geschlossen.');
       }
       const player: Player = table.players.get(user.id) ?? { username: user.username, bets: [] };
-      player.bets.push(...bets);
+      addBets(player.bets, bets);
       table.players.set(user.id, player);
       io.to('roulette').emit('roulette:state', rouletteState());
     },

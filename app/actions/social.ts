@@ -3,7 +3,7 @@
 import { refresh } from 'next/cache';
 import { z } from 'zod';
 
-import { parse, run, type ActionState } from '@/lib/action';
+import { parse, rateLimit, run, type ActionState } from '@/lib/action';
 import { requireUser } from '@/lib/auth';
 import * as friends from '@/lib/friendService';
 import { db } from '@/lib/hub';
@@ -14,6 +14,7 @@ export async function sendFriendRequest(_: ActionState, form: FormData) {
   return run(async () => {
     const me = await requireUser();
     const { username } = parse(z.object({ username: z.string().min(1, 'Name fehlt.') }), form);
+    await rateLimit('friend-request', 20, 10 * 60_000, me.id);
     const msg = await friends.sendFriendRequest(me, username);
     refresh();
     return msg;
@@ -45,6 +46,7 @@ export async function sendMoney(_: ActionState, form: FormData) {
       z.object({ username: z.string(), amount: z.coerce.number().int('Nur ganze NVC.'), message: z.string().max(120).default('') }),
       form,
     );
+    await rateLimit('send-money', 20, 10 * 60_000, me.id);
     const msg = await friends.sendMoney(me, username, amount, message);
     refresh();
     return msg;

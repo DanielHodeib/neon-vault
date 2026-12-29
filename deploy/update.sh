@@ -22,8 +22,11 @@ cp "$APP_DIR/.env" "$NEW/.env"
 cd "$NEW"
 NEW_SHA="$(git rev-parse HEAD)"
 npm ci --no-audit --no-fund
-npm test # a broken version never goes live
-npm run build
+# A broken version never goes live. auto-update.sh skips the commit from now on; clone/install errors above retry.
+if ! { npm test && npm run build; }; then
+  echo "$NEW_SHA" > "$(dirname "$APP_DIR")/neon-failed-sha"
+  exit 1
+fi
 
 echo "==> Countdown für alle Spieler ($WARN s)"
 echo "$WARN" > "$APP_DIR/restart-request"
